@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "release_date": "2026-11-28",
+  "recorded_date": "2026-12-02",
+  "runtime_revision": "efd351b4c566dd528f070af30eddf4e0aaa08aac",
+  "build_source_dirty": true,
+  "setup_bytes": 126100630,
+  "installer_signed": false,
+  "upgrade": {
+    "date": "2026-11-28",
+    "personal_files_preserved_hash_for_hash": 60,
+    "scope": "Existing chats/tasks and providers.json, desktop.ini, .env where present; individual hashes omitted from this public record."
+  },
+  "payload_verification": {
+    "rechecked_date": "2026-12-02",
+    "installed_payload_crc_count": 3110,
+    "native_library_hashes": 27,
+    "license_notice_hashes": 28,
+    "app_and_setup_checksums": "passed"
+  },
+  "embedded_reasoning": {
+    "method": "deterministic_formal_logic",
+    "source_module_count": 9,
+    "source_bytes": 73392,
+    "model_weights_bundled": false,
+    "new_dependencies_or_model_downloads": false,
+    "heavy_training_frameworks_bundled": false,
+    "independent_oracle_deductions": 18396
+  },
+  "automated_checks": [
+    {
+      "scope": "Broad desktop/dock and mesh regression before final routing fixes",
+      "passed": 922,
+      "skipped": 6,
+      "seconds": 92.88
+    },
+    {
+      "scope": "Final routing/privacy/approval/context/dock checks after final fixes",
+      "passed": 250,
+      "skipped": 1,
+      "seconds": 27.25
+    }
+  ],
+  "skip_reason": "Windows symlink fixture privileges",
+  "frozen_local_workers": [
+    {
+      "name": "calculator",
+      "seconds": 0.89,
+      "passed": true
+    },
+    {
+      "name": "data",
+      "seconds": 0.84,
+      "passed": true
+    },
+    {
+      "name": "text",
+      "seconds": 0.36,
+      "passed": true
+    },
+    {
+      "name": "pdf",
+      "seconds": 0.47,
+      "passed": true
+    },
+    {
+      "name": "docx",
+      "seconds": 0.38,
+      "passed": true
+    },
+    {
+      "name": "ocr",
+      "seconds": 1.42,
+      "passed": true
+    }
+  ],
+  "frozen_source_fixtures_unchanged": true,
+  "native_trials": {
+    "source": {
+      "fixture": "scripts/verify_companion_desktop.py",
+      "scope": "Isolated synthetic state and requests; local real workers/model. Qt harness, not independent OS-input automation.",
+      "approvals_observed": [
+        "Allow this task?",
+        "Create a transformed copy?",
+        "Create a transformed copy?",
+        "Read your screen?"
+      ],
+      "observations": [
+        {
+          "request": "yo Sweep",
+          "capability": "conversation",
+          "elapsed_s": 0.39,
+          "first_preview_s": null
+        },
+        {
+          "request": "today was rough ngl, can u give me one short suggestion?",
+          "capability": "conversation",
+          "elapsed_s": 28.24,
+          "first_preview_s": 25.11
+        },
+        {
+          "request": "show me an example of a kind message to a friend who had a bad day",
+          "capability": "conversation",
+          "elapsed_s": 8.89,
+          "first_preview_s": 2.41
+        },
+        {
+          "request": "All cats are mammals. All mammals are animals. Are all cats animals?",
+          "capability": "conversation",
+          "elapsed_s": 0.71,
+          "first_preview_s": null
+        },
+        {
+          "request": "My project is called Lumen. Suggest one short next step for organizing its notes.",
+          "capability": "conversation",
+          "elapsed_s": 7.72,
+          "first_preview_s": 4.36
+        },
+        {
+          "request": "What is my project called?",
+          "capability": "conversation",
+          "elapsed_s": 3.0,
+          "first_preview_s": 1.77
+        },
+        {
+          "request": "calculate 17 * 23",
+          "capability": "computer.command",
+          "elapsed_s": 0.87,
+          "first_preview_s": null
+        },
+        {
+          "request": "open character map",
+          "capability": "computer.command",
+          "elapsed_s": 1.66,
+          "first_preview_s": null
+        },
+        {
+          "request": "Remove duplicate rows",
+          "capability": "data.transform",
+          "elapsed_s": 0.81,
+          "first_preview_s": null
+        },
+        {
+          "request": "Now convert it to JSON",
+          "capability": "data.transform",
+          "elapsed_s": 1.28,
+          "first_preview_s": null
+        },
+        {
+          "request": "Read my screen",
+          "capability": "screen.read",
+          "elapsed_s": 1.61,
+          "first_preview_s": null
+        },
+        {
+          "request": "What were the two quantities in that screen text?",
+          "capability": "context.answer",
+          "elapsed_s": 13.98,
+          "first_preview_s": 12.21
+        }
+      ]
+    },
+    "packaged": {
+      "fixture": "scripts/verify_companion_desktop.py",
+      "scope": "Isolated synthetic state and requests; local real workers/model. Qt harness, not independent OS-input automation.",
+      "approvals_observed": [
+        "Allow this task?",
+        "Create a transformed copy?",
+        "Create a transformed copy?",
+        "Read your screen?"
+      ],
+      "observations": [
+        {
+          "request": "yo Sweep",
+          "capability": "conversation",
+          "elapsed_s": 1.44,
+          "first_preview_s": null
+        },
+        {
+          "request": "today was rough ngl, can u give me one short suggestion?",
+          "capability": "conversation",
+          "elapsed_s": 20.81,
+          "first_preview_s": 16.74
+        },
+        {
+          "request": "show me an example of a kind message to a friend who had a bad day",
+          "capability": "conversation",
+          "elapsed_s": 15.6,
+          "first_preview_s": 2.52
+        },
+        {
+          "request": "All cats are mammals. All mammals are animals. Are all cats animals?",
+          "capability": "conversation",
+          "elapsed_s": 0.7,
+          "first_preview_s": null
+        },
+        {
+          "request": "My project is called Lumen. Suggest one short next step for organizing its notes.",
+          "capability": "conversation",
+          "elapsed_s": 6.8,
+          "first_preview_s": 3.49
+        },
+        {
+          "request": "What is my project called?",
+          "capability": "conversation",
+          "elapsed_s": 3.19,
+          "first_preview_s": 2.38
+        },
+        {
+          "request": "calculate 17 * 23",
+          "capability": "computer.command",
+          "elapsed_s": 0.92,
+          "first_preview_s": null
+        },
+        {
+          "request": "open character map",
+          "capability": "computer.command",
+          "elapsed_s": 1.66,
+          "first_preview_s": null
+        },
+        {
+          "request": "Remove duplicate rows",
+          "capability": "data.transform",
+          "elapsed_s": 0.98,
+          "first_preview_s": null
+        },
+        {
+          "request": "Now convert it to JSON",
+          "capability": "data.transform",
+          "elapsed_s": 1.11,
+          "first_preview_s": null
+        },
+        {
+          "request": "Read my screen",
+          "capability": "screen.read",
+          "elapsed_s": 1.51,
+          "first_preview_s": null
+        },
+        {
+          "request": "What were the two quantities in that screen text?",
+          "capability": "context.answer",
+          "elapsed_s": 14.43,
+          "first_preview_s": 12.5
+        }
+      ]
+    },
+    "installed": {
+      "fixture": "scripts/verify_companion_desktop.py",
+      "scope": "Isolated synthetic state and requests; local real workers/model. Qt harness, not independent OS-input automation.",
+      "approvals_observed": [
+        "Allow this task?",
+        "Create a transformed copy?",
+        "Create a transformed copy?",
+        "Read your screen?"
+      ],
+      "observations": [
+        {
+          "request": "yo Sweep",
+          "capability": "conversation",
+          "elapsed_s": 1.35,
+          "first_preview_s": null
+        },
+        {
+          "request": "today was rough ngl, can u give me one short suggestion?",
+          "capability": "conversation",
+          "elapsed_s": 5.9,
+          "first_preview_s": 2.05
+        },
+        {
+          "request": "show me an example of a kind message to a friend who had a bad day",
+          "capability": "conversation",
+          "elapsed_s": 14.76,
+          "first_preview_s": 2.61
+        },
+        {
+          "request": "All cats are mammals. All mammals are animals. Are all cats animals?",
+          "capability": "conversation",
+          "elapsed_s": 0.69,
+          "first_preview_s": null
+        },
+        {
+          "request": "My project is called Lumen. Suggest one short next step for organizing its notes.",
+          "capability": "conversation",
+          "elapsed_s": 12.56,
+          "first_preview_s": 4.07
+        },
+        {
+          "request": "What is my project called?",
+          "capability": "conversation",
+          "elapsed_s": 3.59,
+          "first_preview_s": 2.27
+        },
+        {
+          "request": "calculate 17 * 23",
+          "capability": "computer.command",
+          "elapsed_s": 1.02,
+          "first_preview_s": null
+        },
+        {
+          "request": "open character map",
+          "capability": "computer.command",
+          "elapsed_s": 1.61,
+          "first_preview_s": null
+        },
+        {
+          "request": "Remove duplicate rows",
+          "capability": "data.transform",
+          "elapsed_s": 1.1,
+          "first_preview_s": null
+        },
+        {
+          "request": "Now convert it to JSON",
+          "capability": "data.transform",
+          "elapsed_s": 1.27,
+          "first_preview_s": null
+        },
+        {
+          "request": "Read my screen",
+          "capability": "screen.read",
+          "elapsed_s": 1.66,
+          "first_preview_s": null
+        },
+        {
+          "request": "What were the two quantities in that screen text?",
+          "capability": "context.answer",
+          "elapsed_s": 10.34,
+          "first_preview_s": 8.0
+        }
+      ]
+    }
+  },
+  "native_startup_recheck": {
+    "date": "2026-12-02",
+    "scope": "Isolated installed-app/setup --smoke-test; no personal state writes",
+    "observations": [
+      {
+        "native": "app",
+        "clean_exit": true,
+        "elapsed_s": 8.75
+      },
+      {
+        "native": "setup",
+        "clean_exit": true,
+        "elapsed_s": 6.5
+      }
+    ]
+  },
+  "source_ui_idle": {
+    "scope": "Source native Qt process only; no model loaded by this check. Single 5-second idle samples, no pre-change comparison.",
+    "samples": [
+      {
+        "state": "expanded",
+        "seconds": 5.006,
+        "cpu_seconds": 0.0,
+        "average_machine_cpu_percent": 0.0
+      },
+      {
+        "state": "collapsed",
+        "seconds": 5.016,
+        "cpu_seconds": 0.0469,
+        "average_machine_cpu_percent": 0.078
+      }
+    ]
+  },
+  "resource_benchmark": "companion-resources-2026-11-26.json",
+  "limitations": [
+    "Single synthetic chat timings have different cache/load states; installed chat already had a loaded model. No cold-start guarantee, p95, broad quality or energy benchmark.",
+    "The compact mesh supports bounded formal chains and abstains elsewhere; it is not a trained chat model or replacement for downloaded local inference weights.",
+    "Two warm resource samples per profile reduced observed CPU usage with slower Quiet responses; inference RSS remained around 2.1 GiB and GPU savings were not established.",
+    "Independent Computer Use inspection was unavailable because its native pipe was missing after retry/reset. Qt harness checks are not an independent OS-input test.",
+    "The Dec2 requested Goldfish-inspired visual/motion redesign is a later milestone and is not included in this release.",
+    "Tor routing, original-source tracing, broad operational OSINT, general autonomous computer control and enterprise workflows remain incomplete."
+  ]
+}

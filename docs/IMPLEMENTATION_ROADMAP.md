@@ -5,6 +5,14 @@ before every new task, then [DEVELOPMENT_STATE.md](DEVELOPMENT_STATE.md). This i
 the current execution order; the original companion backlog remains supported.
 Statuses use the master directive's vocabulary. Targets are not achievements.
 
+**2026-12-02 explicit priority change:** inspect Goldfish's actual companion dock
+and use its glass treatment, layout and motion as the native UI reference. This
+work is in progress ahead of Tor/source tracing and enterprise increments. Retain
+working chat/history/settings, keyboard access, screen/action permissions and
+light idle resource use. Verify real narrow/long layouts, animation cancellation
+and reduced-motion behavior; repeat package/installed checks before releasing.
+Do not claim exact visual parity or a finished redesign before those checks.
+
 **2026-11-26 explicit priority change:** the user reports poor everyday chat/UI
 and requests companion quality, compact reuse of the neural mesh, and lower
 resource use first. Fix conversational intent versus actions, native chat flow,
@@ -13,6 +21,15 @@ packaged and installed behavior before resuming enterprise increments. Regular
 web browsing already exists; original-source tracing and explicit Tor access
 remain requested follow-ups, with no current Tor implementation claim. Enterprise
 requirements remain open. The workspace draft stays parked without migration.
+
+**2026-11-28 companion checkpoint:** committed/pushed runtime `efd351b4c` is built
+and installed. Source/package/installed flows passed slang/chat/context, compact
+formal reasoning, app launch, CSV transformations and screen OCR/follow-up. The
+126,100,630-byte installer preserved 60 personal files during upgrade. The full
+payload, native libraries and notices verified; isolated native app/setup startup
+was rechecked Dec2. See [release evidence](evaluations/companion-release-2026-11-28.json)
+for measured samples and limits. Cold inference and broad companion-quality
+evaluation remain open; embedded deterministic reasoning is not a trained LLM.
 
 ## Phase gates
 

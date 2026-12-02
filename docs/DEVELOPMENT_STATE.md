@@ -1,6 +1,6 @@
 # Sweep continuation state
 
-Updated: 2026-11-28. Read this file when the user says **continue**. Keep one
+Updated: 2026-12-02. Read this file when the user says **continue**. Keep one
 current backlog here; update evidence and the next action after each milestone.
 The full original requirement mapping remains in `PRODUCT_REQUIREMENTS.md`.
 
@@ -18,6 +18,13 @@ commit and push them, then validate and replace the installer. Do not equate a
 registered tool, UI control, or passing mock test with an operational feature.
 
 ## Latest direction and order
+
+Dec2 user priority: make the native dock's appearance and motion closely follow
+the Goldfish companion, with glossy glass surfaces, polished transitions and a
+usable chat-first layout. Reference inspection and implementation are in progress;
+visual parity and a new installed release are not yet verified. Reuse the native
+Qt shell and preserve the Nov28 chat, permissions and resource improvements. This
+UI milestone now precedes the pending Tor/source-tracing and enterprise work.
 
 Nov26 user priority: companion quality first. Stop interpreting casual chat as
 commands, improve the native UI, embed useful compact parts of the existing
@@ -69,7 +76,14 @@ hosting ahead of the first coherent TradeOps workflow.
 
 ## Current verified release
 
-Nov28 source candidate (release verification in progress): ordinary chat uses
+Installed code release: **`efd351b4c566dd528f070af30eddf4e0aaa08aac`**, committed
+and pushed. Installer: `dist/Sweep-Setup.exe`, **126,100,630 bytes**. The Nov28
+upgrade preserved all **60 personal files hash-for-hash**. Dirty-tree provenance
+is explicit; unrelated user work was not committed. The installer remains unsigned.
+The Dec2 UI changes are a separate, in-progress milestone; they are not included
+in this installed runtime.
+
+The Nov28 release is verified: ordinary chat uses
 plain streaming and no per-thread local consent/task-result chrome. A desktop
 intent guard separates prose/idioms from supported actions, preserves URL payloads
 and keeps private file/note lookups local. Worker approval and execution now use
@@ -97,6 +111,29 @@ Balanced 29.9–32.9%, Quiet 14.7–15.2%. Quiet completion took 3.38–4.17 s v
 samples, not p95, energy or quality benchmarks. Computer Use still reports a
 missing native pipe after retry/reset on Nov28; use native Qt checks and do not
 claim independent OS-input automation.
+
+Frozen workers outside the repository passed calculator, CSV, text, PDF, DOCX and
+OCR checks with original fixtures unchanged. The packaged and installed native
+flows also passed slang/chat, explanation requests, mesh reasoning, project recall,
+calculation, observed Character Map launch, CSV cleanup -> JSON, screen OCR and
+saved-screen follow-up. Installed samples: greeting **1.35 s**, substantive chat
+**5.90 s** (first preview **2.05 s**, model already loaded), formal reasoning
+**0.69 s**, app launch **1.61 s**, screen OCR **1.66 s** and saved-screen answer
+**10.34 s**. Packaged substantive chat took **20.81 s** with first preview at
+**16.74 s**. Cache/load conditions differ; these are single synthetic samples,
+not a guarantee of cold-start responsiveness or general conversation quality.
+
+App/setup checksums, all **3,110** installed payload CRCs, **27** native-library
+hashes and **28** license-notice hashes passed. The bundled archive includes the
+nine-module compact mesh closure without training/model frameworks or checkpoints.
+An isolated Dec2 repeat of installed-app/setup `--smoke-test` passed clean startup
+and exit (**8.75 / 6.50 s**); it did not write personal chat/settings. Release
+observations are retained in [the verification record](evaluations/companion-release-2026-11-28.json).
+The source-only idle Qt samples were **0.0% / 0.078%** total-machine CPU over five
+seconds expanded/collapsed, with no model loaded and no pre-change comparison.
+This is not a measured total-application memory or GPU improvement.
+
+## Previous verified release (2026-11-25)
 
 Installed code release: **`8ab3f4408`**, committed and pushed. Installer:
 `dist/Sweep-Setup.exe`, **126,047,992 bytes**. Normal upgrade on Nov25 preserved
@@ -287,8 +324,12 @@ host's native client and the enterprise products are not completed by this relea
 
 ## Next action and release gate
 
-Finish the Nov28 companion candidate: final native source flow, focused checks,
-commit/push, package and verify the installed upgrade with personal-data hashes.
+The Nov28 source/package/installed gate is complete. Implement and verify the
+Dec2 Goldfish-inspired native visual/motion milestone next: inspect the reference,
+retain working controls and permissions, check readable narrow/long layouts and
+keyboard use, and keep motion event-driven with reduced-motion support. Measure
+idle work, then repeat packaged/installed checks and personal-data preservation
+before replacing the release. Do not claim exact reference parity without evidence.
 Then continue original-source tracing and explicit Tor access (both requested,
 neither completed), and evaluate compact learned chat models against actual
 conversation quality before adopting any checkpoints. Preserve regular public

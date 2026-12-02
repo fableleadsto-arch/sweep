@@ -1,6 +1,7 @@
 # Sweep enterprise architecture audit
 
-Date: 2026-10-28. Baseline runtime: `3ae1258be`. Status: **Partially implemented**
+Baseline audit: 2026-10-28, runtime `3ae1258be`. Updated: 2026-12-02.
+Current verified desktop runtime: `efd351b4c`. Status: **Partially implemented**
 (Phase 0). Governing requirements: [master directive](directives/SWEEP_ENTERPRISE_MASTER.md)
 and [resource directive](directives/SWEEP_IMPLEMENTATION_RESOURCES.md).
 
@@ -26,7 +27,7 @@ remain in the security/dependency audit backlog.
 
 ```text
 Windows Start menu / shortcut -> bundled Python -> native Qt dock
-  chat.py + followups.py -> runtime.CAPABILITIES (18 routes)
+  chat.py + followups.py -> runtime.CAPABILITIES (19 routes)
     approval + file grants -> TaskStore -> one QProcess worker
       desktop commands -> sweep parser / skills / applications
       documents + data -> data_tools (stdlib, pypdf); images -> local OCR
@@ -43,8 +44,10 @@ Other optional systems (not one integrated production agent):
 ```
 
 The desktop does not require a browser UI, API server or participating peers.
-Its Windows build excludes Torch, TensorFlow, Transformers, the neural mesh and
-the numeric/data-science stack. Python package base dependencies still include
+Its Windows build excludes Torch, TensorFlow, Transformers, mesh training/full
+orchestration and the numeric/data-science stack. The Nov28 release bundles a
+nine-module, standard-library-only mesh subset for bounded deterministic formal
+logic, with no trained weights. Python package base dependencies still include
 NumPy/Pandas/SciPy/scikit-learn: source installation and the frozen payload have
 different footprints. Do not infer an installed feature from an optional extra.
 
@@ -79,17 +82,17 @@ Statuses refer to the specifically described scope, not an entire product.
 
 | Capability | Status | Evidence and remaining boundary |
 | --- | --- | --- |
-| Native dock, installer, chat history, recovery UI | Implemented and tested | Oct24 source regression; Oct28 packaged/installed smoke and upgrade. |
-| Local conversational inference | Implemented and tested | Nov25 installed substantive chat: first preview 2.76 s / total 9.76 s; simple greeting 2.06 s. Cold latency remains a limitation; see continuation evidence. |
+| Native dock, installer, chat history, recovery UI | Implemented and tested | Nov28 packaged/installed flows and upgrade preserved 60 personal files. Dec2 Goldfish-inspired glass/motion redesign is in progress, not yet release-verified. |
+| Local conversational inference | Implemented and tested | Nov28 installed casual chat: first preview 2.05 s / total 5.90 s with the model already loaded; source cold sample 25.11 s / 28.24 s. Prose/action guards and private-lookup routing tested. General conversation quality and cold latency remain limitations. |
 | Basic desktop launch / named browser URLs | Implemented and tested | Prior installed launch/intent tests; no general observe-act-verify agent. |
 | Bounded PDF/DOCX/text/data ingestion | Implemented and tested | Real packaged workers; page text and original hashes; limited formats and extraction. |
 | Image OCR | Implemented and tested | Packaged synthetic image text read locally; no layout/table accuracy benchmark. |
-| On-demand screen text | Implemented and tested | Nov25 packaged/installed workers: primary display once, approval, local OCR, discarded screenshot and saved-text follow-up. Installed OCR 1.08 s on a synthetic fixture; no continuous perception or arbitrary UI control. |
+| On-demand screen text | Implemented and tested | Nov28 packaged/installed workers: primary display once, approval, local OCR, discarded screenshot and saved-text follow-up. Installed OCR 1.66 s on a synthetic fixture; no continuous perception or arbitrary UI control. |
 | Multi-document conversation comparison | Partially implemented | Up to four same-chat sources, saved excerpts; no deterministic shipment reconciliation. |
 | Task approvals, cancellation, manual dependency recovery | Implemented and tested | Immutable retry requests and explicit source selection; not a general durable DAG. |
 | Shared-host text processing | Partially implemented | Auth/owner queues and two local test users; no native pairing or multi-machine TLS test. |
-| Neural-mesh / broad OSINT integration | Partially implemented | Source repairs and optional catalogs; 18 desktop routes are not 120 operational research tools. |
-| Compact companion reasoning and resource budgets | Implemented but unverified in installer | Nov28 source: bounded exact formal grammar through existing mesh, stdlib-only lazy imports; 18,396 deductions checked independently. Balanced/Quiet chat budgets measured on two warm samples each; inference RAM remains about 2.1 GiB. Packaging/installed verification pending. Trained generators lack companion-quality evaluation. |
+| Neural-mesh / broad OSINT integration | Partially implemented | Compact formal reasoning now embedded; broader source experiments and optional catalogs remain separate. Nineteen desktop routes are not 120 operational research tools. |
+| Compact companion reasoning and resource budgets | Implemented and tested | Nov28 packaged/installed bounded exact grammar through existing mesh; stdlib-only lazy imports and 18,396 deductions checked independently. Installed formal example 0.69 s. Balanced/Quiet budgets measured on two warm samples each; inference RAM remains about 2.1 GiB. Trained generators lack companion-quality evaluation. |
 | Versioned document snapshots / exact references | Implemented and tested | Source-only `sweep.documents`; 186 focused checks including existing adapters. No native route or workspace authority yet. |
 | Enterprise workspace/tenant storage | Planned | Conversation scoping and host identities are not document tenancy. |
 | TradeOps structured fields, reconciliation, corrections | Planned | Needs source-linked contracts, decimal rules, matching and explicit uncertainty. |
@@ -100,6 +103,10 @@ Statuses refer to the specifically described scope, not an entire product.
 | Commercial security/reliable updates/billing | Planned | Current installer unsigned; no certified controls or verified commercial readiness. |
 
 ## Baseline performance and operating costs
+
+The following table preserves the Oct28 audit baseline; newer Nov28 observations
+and Dec2 startup verification are in [the release record](evaluations/companion-release-2026-11-28.json)
+and [continuation state](DEVELOPMENT_STATE.md). These are not controlled comparisons.
 
 Hardware queried Oct28: Intel Core i5-1335U, 10 physical cores / 12 logical
 processors, 16,876,888,064 bytes reported physical memory (about 15.72 GiB).
@@ -172,10 +179,13 @@ supports the feature comparison, not a performance claim for Sweep.
 
 ## Next acceptance gate
 
-Follow the user's companion-first priority in [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md)
-and complete the Nov28 packaged/installed gate before the next enterprise slice. Initial TradeOps,
-threat and evaluation contracts are now
-recorded; source-only versioned snapshots and exact references reuse the local
+Follow the user's companion-first priority in [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md).
+The Nov28 packaged/installed gate passed. The Dec2 explicit priority is a
+Goldfish-inspired native dock appearance/motion pass, preserving functional chat,
+permissions and bounded resource use. Visual and installed verification of that
+new work is pending. Then resume requested Tor/source tracing and the enterprise
+sequence. Initial TradeOps, threat and evaluation contracts are now recorded;
+source-only versioned snapshots and exact references reuse the local
 reader without migration. Next add workspace ownership and correction/version
 storage, with boundary and rollback tests before native integration. Every field
 must retain evidence or explicitly report missing/ambiguous.
