@@ -519,6 +519,27 @@ def test_wrapped_composer_grows_and_attachment_controls_fit_narrow_dock(dock, tm
     assert window.prompt.height() == base
 
 
+def test_chat_bubbles_resize_and_remain_readable_at_narrow_width(dock):
+    app, window = dock
+    window.reveal()
+    text = "Today was rough, can we just talk about it for a while?"
+    window.transcript.render([{"role": "user", "text": text},
+                              {"role": "assistant", "kind": "conversation", "text": "Of course. What happened?"}])
+    app.processEvents()
+    user = window.transcript.findChild(QWidget, "userMessage")
+    wide = user.width()
+    assert wide > 200
+    assert not user.findChildren(QLabel, "messageRole")
+    window.resize(380, 500)
+    app.processEvents()
+    assert user.width() < wide
+    assert user.width() <= window.transcript.viewport().width() * .85
+    assistant = window.transcript.findChild(QWidget, "assistantMessage")
+    assert assistant.property("conversation")
+    assert not assistant.findChildren(QLabel, "taskState")
+    assert not assistant.findChildren(QLabel, "messageRole")
+
+
 def test_settings_saves_and_restores_quiet_resource_profile(dock, monkeypatch):
     from sweep.desktop.providers import load_config
 

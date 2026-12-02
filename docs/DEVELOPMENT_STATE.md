@@ -21,8 +21,9 @@ registered tool, UI control, or passing mock test with an operational feature.
 
 Dec2 user priority: make the native dock's appearance and motion closely follow
 the Goldfish companion, with glossy glass surfaces, polished transitions and a
-usable chat-first layout. Reference inspection and implementation are in progress;
-visual parity and a new installed release are not yet verified. Reuse the native
+usable chat-first layout. The first dark candidate was rejected; the corrected
+source now has measured native blur and visible background translucency. New
+packaged/installed validation is pending; exact Goldfish parity is not claimed. Reuse the native
 Qt shell and preserve the Nov28 chat, permissions and resource improvements. This
 UI milestone now precedes the pending Tor/source-tracing and enterprise work.
 
@@ -73,6 +74,40 @@ lightweight. Existing authenticated text hosting remains source-only with native
 pairing, multi-device TLS, expiry/crash recovery and broader tenant isolation still
 missing. Never send confidential business files to untrusted peers. Do not expand
 hosting ahead of the first coherent TradeOps workflow.
+
+## Glass dock source milestone (2026-12-02)
+
+- Reused Python/Qt and existing actions. Native low-tint acrylic now lets the
+  desktop show through; a reflective edge, compact composer, small suggestion
+  chips and original vector controls replace the opaque toolbar/form treatment.
+  The dock folds to 260×32; default open size is 560×460. Saved sizes are retained.
+- Finite expand/fold transitions can reverse without losing the draft or saved
+  size. Explicit folding suppresses accidental hover reopening. Settings and OS
+  accessibility preferences disable motion/transparency. Worker polling stops
+  between tasks. No desktop screenshot is used to paint the app, no new model,
+  dependency, web host or continuous animation loop.
+- Corrected source visual verification: actual Windows build 26200 compositor,
+  synthetic background. Clear stripe contrast 127.65 -> blurred 0.80, with
+  background color difference 86 retained. This rejects opaque material as a
+  passing glass test. Five-second process idle samples: expanded 0.052%, collapsed
+  0.026% of total machine CPU; compositor/GPU cost is not included. The first
+  near-opaque candidate and default system backdrop were rejected, not successes.
+- Focused checks: 100 passed; broader initial run 878 passed, six Windows symlink
+  skips and two motion failures. Fixed deferred Qt fixture cleanup and hover
+  reopening; ordered presentation/motion/appearance follow-up: 46 passed.
+  Final broad regression: **880 passed, six Windows symlink skips**, 97.87 s.
+  Ruff and scoped whitespace checks passed. Package gate remains pending.
+- Real source native flow passed all 12 checks: slang and substantive chat,
+  explanation request, compact mesh, context recall, calculator, visible Character
+  Map launch, CSV -> JSON with original preserved, approved screen OCR and saved
+  screen follow-up. Cold chat 29.14 s (first text 26.70 s); example first text 2.58 s;
+  mesh 0.67 s, app launch 1.63 s, screen OCR 1.96 s. Styling does not solve cold
+  model startup. Native compositor checks are separate from unavailable Computer
+  Use OS input automation; no independent mouse/keyboard pass is claimed.
+- See the architecture audit's native material decision and public reference/API
+  sources. Windows acrylic uses an isolated compatibility API with a solid
+  fallback; other Windows builds remain unverified. Permission/data boundaries,
+  Tor/source tracing and enterprise backlog are unchanged.
 
 ## Current verified release
 

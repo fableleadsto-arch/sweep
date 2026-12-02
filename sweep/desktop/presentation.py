@@ -53,7 +53,7 @@ def rich_text(text: str) -> str:
     """A small safe Markdown subset; source HTML and image tags stay literal."""
     escaped = html.escape(text)
     escaped = re.sub(r"\*\*([^\n]+?)\*\*", r"<b>\1</b>", escaped)
-    escaped = re.sub(r"`([^`\n]+)`", r'<span style="font-family: Consolas; color: #49665c">\1</span>', escaped)
+    escaped = re.sub(r"`([^`\n]+)`", r'<span style="font-family: Consolas">\1</span>', escaped)
     return escaped.replace("\n", "<br>")
 
 
@@ -106,6 +106,24 @@ class ChatTranscript(QScrollArea):
         self.layout.setContentsMargins(12, 12, 12, 18)
         self.layout.setSpacing(20)
         self.setWidget(self.content)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._fit_user_bubbles()
+
+    def _fit_user_bubbles(self):
+        # Size from the actual viewport, including a visible scrollbar. A
+        # resized dock should never leave a fixed-width bubble outside its edge.
+        width = max(1, int((self.viewport().width() - 24) * 0.85))
+        for card in self.content.findChildren(QFrame, "userMessage"):
+            text = card.property("messagePlainText") or ""
+            content = card.findChild(QLabel, "messageText")
+            if card.findChild(QLabel, "attachmentCaption") or card.findChild(QLabel, "chatImage"):
+                natural = width
+            else:
+                metrics = content.fontMetrics() if content else card.fontMetrics()
+                natural = max((metrics.horizontalAdvance(line) for line in text.splitlines()), default=40) + 32
+            card.setFixedWidth(min(width, 560, max(64, natural)))
 
     def toPlainText(self):
         return self._plain_text
@@ -199,29 +217,35 @@ class ChatTranscript(QScrollArea):
         frame = QFrame()
         frame.setObjectName("welcome")
         layout = QVBoxLayout(frame)
-        layout.setContentsMargins(15, 8, 15, 8)
+        layout.setContentsMargins(10, 8, 10, 8)
         layout.setSpacing(8)
-        eyebrow = QLabel("YOUR SPACE TO THINK & DO")
-        eyebrow.setObjectName("eyebrow")
-        layout.addWidget(eyebrow)
-        title = QLabel("What’s on your mind?")
+        layout.addStretch(1)
+        title = QLabel("Hey, I’m Sweep.")
         title.setObjectName("welcomeTitle")
         title.setWordWrap(True)
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
-        layout.addWidget(self._text("Talk it through, explore a question, or get something done.\nYour conversation stays on this device.", "welcomeDescription"))
-        layout.addSpacing(4)
-        for title, detail, request in (
-            ("Open something", "A website or an app, in your words", "Open YouTube in Brave"),
-            ("Explore a question", "Find sources and follow the evidence", "Research "),
-            ("Look a little closer", "Drop an image or choose a file", "__attach__"),
+        description = self._text("Ask, explore, or just talk.", "welcomeDescription")
+        description.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(description)
+        layout.addStretch(1)
+        chips = QHBoxLayout()
+        chips.setSpacing(6)
+        chips.addStretch(1)
+        for title, request in (
+            ("Just chat", "Hey Sweep"),
+            ("Read my screen", "__screen__"),
+            ("Add a file", "__attach__"),
         ):
-            button = QPushButton(title + "   ↗\n" + detail)
+            button = QPushButton(title)
             button.setObjectName("suggestion")
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.clicked.connect(lambda checked=False, value=request: self.exampleRequested.emit(value))
-            layout.addWidget(button)
-        self.layout.addWidget(frame)
-        self._plain_text = "What’s on your mind?\nTalk it through, explore a question, or get something done."
+            chips.addWidget(button)
+        chips.addStretch(1)
+        layout.addLayout(chips)
+        self.layout.addWidget(frame, 1)
+        self._plain_text = "Hey, I’m Sweep.\nAsk, explore, or just talk."
 
     def _card(self, message: dict):
         user = message.get("role") == "user"
@@ -231,22 +255,32 @@ class ChatTranscript(QScrollArea):
             row.addStretch(1)
         card = QFrame()
         card.setObjectName("userMessage" if user else "assistantMessage")
+        conversation = not any(message.get(key) for key in (
+            "state_label", "task_title", "columns", "rows", "artifacts", "sources"
+        )) and (message.get("state") not in {"running", "queued"}
+                or message.get("kind") == "conversation")
+        card.setProperty("conversation", conversation)
+        card.setAccessibleName("Your message" if user else "Sweep reply" if conversation else "Sweep task result")
         if user:
-            card.setMaximumWidth(560)
+            card.setProperty("messagePlainText", str(message.get("text", "")))
         body = QVBoxLayout(card)
-        body.setContentsMargins(17, 14, 17, 15)
+        body.setContentsMargins(15, 11, 15, 12) if user else body.setContentsMargins(
+            2 if conversation else 15, 4 if conversation else 12,
+            2 if conversation else 15, 2 if conversation else 12,
+        )
         body.setSpacing(10)
-        heading = QHBoxLayout()
-        role = QLabel("YOU" if user else "SWEEP")
-        role.setObjectName("messageRole")
-        heading.addWidget(role)
-        if message.get("state_label"):
-            state = QLabel(message["state_label"])
-            state.setObjectName("taskState")
-            state.setProperty("state", message.get("state", ""))
-            heading.addWidget(state)
-        heading.addStretch(1)
-        body.addLayout(heading)
+        if not user and not conversation:
+            heading = QHBoxLayout()
+            role = QLabel("SWEEP")
+            role.setObjectName("messageRole")
+            heading.addWidget(role)
+            if message.get("state_label"):
+                state = QLabel(message["state_label"])
+                state.setObjectName("taskState")
+                state.setProperty("state", message.get("state", ""))
+                heading.addWidget(state)
+            heading.addStretch(1)
+            body.addLayout(heading)
         if message.get("task_title"):
             task_title = QLabel(message["task_title"])
             task_title.setObjectName("taskTitle")
@@ -272,7 +306,6 @@ class ChatTranscript(QScrollArea):
             progress.setRange(0, 0)
             progress.setTextVisible(False)
             progress.setFixedHeight(3)
-            progress.setStyleSheet("QProgressBar { border: none; background: #eaf0e4; } QProgressBar::chunk { background: #89aa70; }")
             body.addWidget(progress)
         sources = message.get("sources", [])
         if sources:
@@ -291,7 +324,7 @@ class ChatTranscript(QScrollArea):
                     continue
                 title = str(source.get("title") or url)
                 source_label = self._text("")
-                source_label.setText(f'<a style="color:#315d50; text-decoration:none" href="{html.escape(url, quote=True)}">{html.escape(title)} ↗</a><br><span style="font-size:11px; color:#67796c">{html.escape(link[1])}</span>')
+                source_label.setText(f'<a style="text-decoration:none" href="{html.escape(url, quote=True)}">{html.escape(title)} ↗</a><br><span style="font-size:11px">{html.escape(link[1])}</span>')
                 source_layout.addWidget(source_label)
                 if source.get("snippet"):
                     source_layout.addWidget(self._text(str(source["snippet"])[:220], "sourceSnippet"))
@@ -341,7 +374,7 @@ class ChatTranscript(QScrollArea):
                 copy.clicked.connect(lambda: QApplication.clipboard().setText(value))
                 buttons.addWidget(copy)
             body.addLayout(buttons)
-        row.addWidget(card, 5)
+        row.addWidget(card, 0 if user else 1)
         if user:
             row.addSpacing(2)
         self.layout.addLayout(row)
@@ -404,7 +437,9 @@ class ChatTranscript(QScrollArea):
             self._welcome()
         for message in messages[prefix:]:
             self._message_labels.append(self._card(message))
-        self.layout.addStretch(1)
+        if messages:
+            self.layout.addStretch(1)
+        self._fit_user_bubbles()
         self.content.adjustSize()
         bar.setValue(bar.maximum() if at_bottom else position)
         # Coalesce layout restores: an older empty-state callback must never

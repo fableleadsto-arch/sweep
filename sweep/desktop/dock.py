@@ -4,8 +4,18 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, QTimer, Signal
-from PySide6.QtGui import QCursor, QKeySequence, QShortcut
+from PySide6.QtCore import (
+    QAbstractAnimation,
+    QEasingCurve,
+    QParallelAnimationGroup,
+    QPropertyAnimation,
+    QRect,
+    QSize,
+    Qt,
+    QTimer,
+    Signal,
+)
+from PySide6.QtGui import QColor, QKeySequence, QPalette, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -18,6 +28,7 @@ from PySide6.QtWidgets import (
     QGraphicsOpacityEffect,
     QHBoxLayout,
     QLabel,
+    QLayout,
     QLineEdit,
     QListWidget,
     QListWidgetItem,
@@ -33,6 +44,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .appearance import (
+    GlassSurface,
+    configure_window_glass,
+    dock_style,
+    icon,
+    system_visual_preferences,
+)
 from .chat import ChatStore, result_text, understand, validate_proposal
 from .owl import Owl
 from .platform import set_startup, startup_enabled
@@ -40,65 +58,6 @@ from .presentation import ChatTranscript, granted_thumbnail, public_source
 from .providers import load_config, save_config
 from .recovery import recovery_sources, validate_selection
 from .window import SweepWindow, label
-
-DOCK_STYLE = """
-QMainWindow { background: transparent; }
-QWidget { font-family: 'Segoe UI'; font-size: 13px; color: #253f36; }
-QFrame#dock { background: #fafbf7; border: 1px solid #becdc2; border-radius: 16px; }
-QFrame#composer { background: #ffffff; border: 1px solid #c9d6ce; border-radius: 14px; }
-QFrame#recoverySource { background: #f0f4ef; border: 1px solid #dbe5dc; border-radius: 10px; }
-QScrollArea#recoveryScroll, QWidget#recoveryBody { background: transparent; border: none; }
-QScrollArea#settingsScroll, QWidget#settingsBody { background: transparent; border: none; }
-QLabel#conversationTitle { font-size: 15px; font-weight: 600; color: #24483b; }
-QLabel#conversationDetail { font-size: 11px; color: #708177; }
-QPlainTextEdit#messageInput { border: none; background: transparent; padding: 6px; }
-QFrame#handle { background: #183c33; border: none; border-radius: 13px; }
-QFrame#handle QLabel { color: #f2f7ed; background: transparent; }
-QFrame#handle QPushButton { background: transparent; color: #eef6ea; border: none; padding: 7px; }
-QFrame#handle QPushButton:hover { background: #305448; }
-QFrame#handle QPushButton:checked { background: #416b58; }
-QPushButton { background: #eef2e8; border: 1px solid #d7dfd0; border-radius: 7px; padding: 7px 10px; }
-QPushButton:hover { background: #e1eadb; }
-QPushButton:disabled { color: #8c998e; }
-QPushButton#primary { background: #234d3f; color: white; border: none; font-weight: 600; }
-QPushButton#primary:disabled { background: #e2e9e2; color: #89998d; }
-QTextBrowser { background: transparent; border: none; padding: 8px; selection-background-color: #cfe0c8; }
-QPlainTextEdit { background: #ffffff; border: 1px solid #d1dccd; border-radius: 9px; padding: 8px; font-size: 14px; }
-QLabel#muted { color: #718374; }
-QDialog { background: #fafaf6; }
-QLineEdit, QComboBox { background: white; border: 1px solid #cdd8c8; border-radius: 5px; padding: 7px; }
-QListWidget { background: white; border: none; }
-QListWidget::item { padding: 12px; }
-QListWidget::item:selected { background: #dce8d4; color: #203d36; }
-QToolTip { background: #183c33; color: white; padding: 5px; border: none; }
-QScrollArea#transcript, QWidget#chatContent { background: transparent; border: none; }
-QLabel#messageText { font-size: 14px; line-height: 1.5; color: #263c33; }
-QLabel#messageRole, QLabel#eyebrow { color: #728279; font-size: 10px; font-weight: 700; }
-QFrame#userMessage { background: #e8efe3; border: 1px solid #dfe8d7; border-radius: 13px; }
-QFrame#assistantMessage { background: #ffffff; border: 1px solid #e4e9e1; border-radius: 13px; }
-QFrame#sourceCard, QFrame#artifactCard { background: #f5f7f2; border: 1px solid #e6eae0; border-radius: 9px; }
-QLabel#taskTitle { font-size: 15px; font-weight: 600; }
-QLabel#taskState { color: #557361; font-size: 11px; padding-left: 9px; }
-QLabel#taskState[state="failed"], QLabel#taskState[state="interrupted"] { color: #995c42; }
-QLabel#attachmentCaption { color: #637769; font-size: 11px; }
-QLabel#sourceSnippet { color: #617368; font-size: 12px; }
-QLabel#welcomeTitle { font-size: 29px; font-weight: 600; color: #254b3d; }
-QLabel#welcomeDescription { font-size: 14px; color: #6a7e71; }
-QPushButton#suggestion { text-align: left; background: #f0f4ea; border: 1px solid #e0e7d8; border-radius: 10px; padding: 8px 14px; }
-QPushButton#suggestion:hover { background: #e4eddd; border-color: #bbccaf; }
-QPushButton#cardAction { background: transparent; color: #446956; border: none; padding: 5px 3px; font-size: 11px; }
-QPushButton#cardAction:hover { background: #edf3e8; }
-QPushButton#cardPrimary { background: #315b48; color: white; border: none; font-size: 12px; }
-QPushButton#advanced { text-align: left; background: transparent; border: none; color: #62766a; }
-QLabel#settingsTitle { font-size: 22px; font-weight: 600; }
-QLabel#settingsSection { font-size: 14px; font-weight: 600; margin-top: 8px; }
-QTableWidget#dataPreview { border: 1px solid #e0e7d8; background: white; font-size: 12px; selection-background-color: #dfead8; }
-QHeaderView::section { background: #eef3e8; border: none; padding: 6px; }
-QScrollBar:vertical { width: 7px; background: transparent; margin: 3px 0; }
-QScrollBar::handle:vertical { background: #cad5c6; border-radius: 3px; min-height: 26px; }
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
-QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: none; }
-"""
 
 
 class ChatInput(QPlainTextEdit):
@@ -129,12 +88,19 @@ class DockWindow(SweepWindow):
         self._preview_cache = {}
         self._response_previews = {}
         self._screen_capture_pending = None
+        self._glass_configured = False
+        self._visual_preferences = system_visual_preferences()
+        self._expanded_size = None
+        self._hover_suppressed = False
         super().__init__(root)
         self.setWindowTitle("Sweep")
-        self.setStyleSheet(DOCK_STYLE)
-        self.setMinimumSize(380, 48)
+        self.setStyleSheet(dock_style(self._visual_preferences))
+        self.setMinimumSize(260, 32)
+        self.timer.stop()  # Worker polling is needed only while a task is running.
         self.pinned = self.settings.value("dock_pinned", False, type=bool)
+        self.pin.blockSignals(True)
         self.pin.setChecked(self.pinned)
+        self.pin.blockSignals(False)
         threads = self.chat_store.list()
         saved = self.settings.value("active_chat", "")
         self.thread_id = next((thread["id"] for thread in threads if thread["id"] == saved), None)
@@ -143,12 +109,12 @@ class DockWindow(SweepWindow):
         self.settings.setValue("active_chat", self.thread_id)
         self.hover_timer = QTimer(self)
         self.hover_timer.setSingleShot(True)
-        self.hover_timer.timeout.connect(lambda: self.expand(False))
+        self.hover_timer.timeout.connect(self._hover_expand)
         self.collapse_timer = QTimer(self)
         self.collapse_timer.setSingleShot(True)
         self.collapse_timer.timeout.connect(self.auto_collapse)
         QShortcut(QKeySequence("Escape"), self, activated=self.collapse)
-        self.collapse()
+        self.collapse(manual=False)
         self.refresh_chat()
 
     def build_ui(self):
@@ -179,61 +145,67 @@ class DockWindow(SweepWindow):
         self.mode = QComboBox(hidden)
         self.mode.addItem("Automatic", "auto")
 
-        self.frame = QFrame()
+        self.frame = GlassSurface()
         self.frame.setObjectName("dock")
         outer = QVBoxLayout(self.frame)
-        outer.setContentsMargins(5, 5, 5, 5)
+        outer.setContentsMargins(6, 3, 6, 6)
+        outer.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         outer.setSpacing(0)
         self.setCentralWidget(self.frame)
         self.handle = QFrame()
         self.handle.setObjectName("handle")
-        self.handle.setFixedHeight(38)
+        self.handle.setFixedHeight(29)
         header = QHBoxLayout(self.handle)
-        header.setContentsMargins(10, 0, 6, 0)
+        header.setContentsMargins(9, 0, 3, 0)
+        header.setSpacing(4)
         self.owl = Owl()
-        self.owl.setFixedSize(28, 28)
+        self.owl.setFixedSize(22, 22)
         header.addWidget(self.owl)
-        self.open_button = QPushButton("Sweep")
+        self.open_button = QPushButton("sweep")
+        self.open_button.setObjectName("dockBrand")
+        self.open_button.setToolTip("Open Sweep · Ctrl+Alt+Space")
         self.open_button.setAccessibleName("Open Sweep conversation")
         self.open_button.clicked.connect(self.reveal)
-        header.addWidget(self.open_button, 1)
-        for title, tip, callback in (("＋", "New chat", self.new_workspace), ("History", "Conversation history", self.show_history),
-                                      ("Settings", "Local processing and preferences", self.show_settings)):
-            button = QPushButton(title)
-            button.setToolTip(tip)
-            button.setAccessibleName(tip)
-            button.clicked.connect(callback)
-            header.addWidget(button)
-        self.pin = QPushButton("Pin")
+        header.addWidget(self.open_button)
+        header.addStretch(1)
+        self.header_actions = QWidget()
+        actions = QHBoxLayout(self.header_actions)
+        actions.setContentsMargins(0, 0, 0, 0)
+        actions.setSpacing(2)
+        for name, tip, callback in (("plus", "New chat", self.new_workspace),
+                                     ("history", "Conversation history", self.show_history),
+                                     ("settings", "Settings", self.show_settings)):
+            button = self.icon_button(name, tip, callback)
+            actions.addWidget(button)
+        self.pin = self.icon_button("pin", "Keep chat expanded", None)
         self.pin.setCheckable(True)
-        self.pin.setToolTip("Keep the chat expanded")
-        self.pin.setAccessibleName("Keep chat expanded")
         self.pin.toggled.connect(self.toggle_pin)
-        header.addWidget(self.pin)
-        fold = QPushButton("−")
-        fold.setToolTip("Collapse dock (Esc)")
-        fold.setAccessibleName("Collapse Sweep")
-        fold.clicked.connect(self.collapse)
-        header.addWidget(fold)
+        actions.addWidget(self.pin)
+        actions.addWidget(self.icon_button("collapse", "Collapse Sweep (Esc)", self.collapse))
+        header.addWidget(self.header_actions)
         outer.addWidget(self.handle)
         self.body = QWidget()
         body = QVBoxLayout(self.body)
-        body.setContentsMargins(12, 8, 12, 5)
+        body.setContentsMargins(10, 8, 10, 4)
         body.setSpacing(10)
         self.conversation_title = label("New conversation", "conversationTitle")
         self.conversation_title.setTextFormat(Qt.TextFormat.PlainText)
         self.conversation_title.setWordWrap(True)
+        self.conversation_title.setMaximumHeight(24)
+        self.conversation_title.setWordWrap(False)
         body.addWidget(self.conversation_title)
         self.conversation_detail = label("On this device · Ready when you are", "conversationDetail")
+        self.conversation_detail.setWordWrap(False)
         body.addWidget(self.conversation_detail)
         self.transcript = ChatTranscript()
         self.transcript.anchorClicked.connect(self.chat_link)
         self.transcript.exampleRequested.connect(self.use_example)
         body.addWidget(self.transcript, 1)
         composer = QFrame()
+        self.composer = composer
         composer.setObjectName("composer")
         composer_layout = QVBoxLayout(composer)
-        composer_layout.setContentsMargins(10, 8, 10, 10)
+        composer_layout.setContentsMargins(7, 5, 7, 5)
         composer_layout.setSpacing(6)
         body.addWidget(composer)
         self.attachment_preview = QLabel()
@@ -252,36 +224,32 @@ class DockWindow(SweepWindow):
         composer_layout.addLayout(attachment_row)
         self.prompt = ChatInput()
         self.prompt.setAccessibleName("Message Sweep")
-        self.prompt.setPlaceholderText("Ask anything, or tell Sweep what to do…")
+        self.prompt.setPlaceholderText("Message Sweep…")
         self.prompt.setObjectName("messageInput")
-        self.prompt.setFixedHeight(56)
+        self.prompt.setFixedHeight(40)
         self.prompt.submitted.connect(self.submit)
-        composer_layout.addWidget(self.prompt)
         row = QHBoxLayout()
-        attach = QPushButton("＋ Attach")
-        attach.clicked.connect(self.choose_file)
+        attach = self.icon_button("attach", "Attach files (Ctrl+O)", self.choose_file)
         row.addWidget(attach)
-        screen = QPushButton("Read screen")
+        screen = self.icon_button("screen", "Read screen", self.prepare_screen_request)
         screen.setToolTip("Read visible text on your primary display once, with your permission")
-        screen.clicked.connect(self.prepare_screen_request)
         row.addWidget(screen)
+        row.addWidget(self.prompt, 1)
         self.status = label("Local processing", "muted")
         self.status.hide()  # Progress is already shown in each task card.
-        row.addStretch(1)
-        self.cancel_button = QPushButton("Stop")
+        self.cancel_button = self.icon_button("stop", "Stop response", self.cancel_task)
         self.cancel_button.setEnabled(False)
-        self.cancel_button.clicked.connect(self.cancel_task)
         row.addWidget(self.cancel_button)
-        self.run_button = QPushButton("Send ↑")
-        self.run_button.setObjectName("primary")
-        self.run_button.clicked.connect(self.submit)
+        self.run_button = self.icon_button("send", "Send message", self.submit)
+        self.run_button.setObjectName("sendButton")
+        self.run_button.setIcon(icon("send", "#232327"))
         self.prompt.textChanged.connect(self.update_composer)
         self.prompt.resized.connect(self.update_composer)
         self.run_button.setEnabled(False)
         row.addWidget(self.run_button)
         composer_layout.addLayout(row)
         footer = QHBoxLayout()
-        hint = label("Enter to send · Shift+Enter for a new line", "muted")
+        hint = label("Enter to send · Shift+Enter for a new line", "composerHint")
         hint.setWordWrap(True)
         hint.setToolTip("Ctrl+Alt+Space opens Sweep from other apps")
         footer.addWidget(hint, 1)
@@ -293,21 +261,29 @@ class DockWindow(SweepWindow):
         self.body_effect.setOpacity(1)
         self.body_effect.setEnabled(False)
         self.reveal_animation = QPropertyAnimation(self.body_effect, b"opacity", self)
-        self.reveal_animation.setDuration(160)
+        self.reveal_animation.setDuration(320)
         self.reveal_animation.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self.reveal_animation.finished.connect(lambda: self.body_effect.setEnabled(False))
+        self.geometry_animation = QPropertyAnimation(self, b"geometry", self)
+        self.geometry_animation.setDuration(360)
+        self.geometry_animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self.dock_animation = QParallelAnimationGroup(self)
+        self.dock_animation.addAnimation(self.geometry_animation)
+        self.dock_animation.addAnimation(self.reveal_animation)
+        self.dock_animation.finished.connect(self._finish_transition)
 
     def update_composer(self):
         self.run_button.setEnabled(bool(self.prompt.toPlainText().strip() or self.attachments))
         # QPlainTextDocumentLayout reports visual lines, including wrapped prose.
         # A single long paragraph should grow just like explicit newlines do.
         lines = min(5, max(1, int(self.prompt.document().documentLayout().documentSize().height())))
-        height = max(56, 24 + lines * self.prompt.fontMetrics().lineSpacing())
+        height = max(40, 14 + lines * self.prompt.fontMetrics().lineSpacing())
         if self.prompt.height() != height:
             self.prompt.setFixedHeight(height)
 
     def use_example(self, request):
-        if request == "__attach__":
+        if request == "__screen__":
+            self.prepare_screen_request()
+        elif request == "__attach__":
             self.choose_file()
         else:
             self.prompt.setPlainText(request)
@@ -320,23 +296,108 @@ class DockWindow(SweepWindow):
         self.clear_attachment()
         self.use_example("Read my screen")
 
+    def icon_button(self, name, title, callback):
+        button = QPushButton()
+        button.setObjectName("iconButton")
+        button.setProperty("dockIcon", name)
+        button.setIcon(icon(name))
+        button.setIconSize(QSize(18, 18))
+        button.setFixedSize(30, 28)
+        button.setToolTip(title)
+        button.setAccessibleName(title)
+        button.setCursor(Qt.CursorShape.PointingHandCursor)
+        if callback:
+            button.clicked.connect(callback)
+        return button
+
+    def apply_appearance(self):
+        self._visual_preferences = system_visual_preferences()
+        self.setStyleSheet(dock_style(self._visual_preferences))
+        palette = QApplication.palette()
+        contrast = self._visual_preferences["high_contrast"]
+        if not contrast:
+            palette.setColor(QPalette.ColorRole.Link, QColor("#e0e6ff"))
+            palette.setColor(QPalette.ColorRole.LinkVisited, QColor("#e0e6ff"))
+        self.setPalette(palette)
+        for button in self.findChildren(QPushButton):
+            name = button.property("dockIcon")
+            if name:
+                color = palette.color(QPalette.ColorRole.ButtonText).name() if contrast else (
+                    "#232327" if button is self.run_button else "#e5e5e8"
+                )
+                button.setIcon(icon(name, color))
+        self.frame.set_visual_preferences(self._visual_preferences)
+        enabled = not self.settings.value("reduce_transparency", False, type=bool)
+        self.frame.set_glass_enabled(configure_window_glass(self, enabled))
+        self._glass_configured = True
+        if self.motion_reduced() and self.dock_animation.state() == QAbstractAnimation.State.Running:
+            self.dock_animation.stop()
+            self.setGeometry(self.geometry_animation.endValue())
+            self._finish_transition()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if not self._glass_configured:
+            self.apply_appearance()
+
+    def motion_reduced(self):
+        return self.settings.value("reduce_motion", False, type=bool) or self._visual_preferences["reduce_motion"]
+
+    def _target_geometry(self, width, height, screen=None):
+        screen = screen or QApplication.screenAt(self.pos()) or QApplication.primaryScreen()
+        area = screen.availableGeometry()
+        width, height = min(width, area.width()), min(height, area.height())
+        return QRect(area.x() + (area.width() - width) // 2, area.y(), width, height)
+
+    def _transition(self, target, opening):
+        previous_opacity = self.body_effect.opacity() if self.body_effect.isEnabled() else (1.0 if self.body.isVisible() else 0.0)
+        self.dock_animation.stop()
+        self.setMinimumSize(260, 32)
+        self.setMaximumHeight(16777215)
+        self.frame.set_compact(not opening)
+        self.handle.setFixedHeight(32 if opening else 23)
+        if opening:
+            self.header_actions.show()
+            self.body.show()
+        if self.motion_reduced() or not self.isVisible():
+            self.setGeometry(target)
+            self._finish_transition()
+            return
+        self.body_effect.setEnabled(True)
+        self.geometry_animation.setStartValue(self.geometry())
+        self.geometry_animation.setEndValue(target)
+        self.reveal_animation.setStartValue(previous_opacity)
+        self.reveal_animation.setEndValue(1.0 if opening else 0.0)
+        self.geometry_animation.setDuration(360 if opening else 280)
+        self.reveal_animation.setDuration(320 if opening else 160)
+        self.dock_animation.start()
+
+    def _finish_transition(self):
+        self.body_effect.setOpacity(1)
+        self.body_effect.setEnabled(False)
+        self.body.setVisible(self.expanded)
+        self.header_actions.setVisible(self.expanded)
+        self.handle.setFixedHeight(32 if self.expanded else 23)
+        if self.expanded:
+            area = self.screen().availableGeometry()
+            self.setMinimumSize(min(380, area.width()), min(360, area.height()))
+        else:
+            self.setMinimumSize(260, 32)
+            self.setMaximumHeight(32)
+            if not self.underMouse():
+                self._hover_suppressed = False
+
     def expand(self, focus=True):
+        self._hover_suppressed = False
+        self.collapse_timer.stop()
+        self.hover_timer.stop()
         if not self.expanded:
             self.expanded = True
-            self.setMaximumHeight(16777215)
-            screen = QApplication.screenAt(self.pos()) or QApplication.primaryScreen()
-            area = screen.availableGeometry()
-            self.setMinimumHeight(min(360, area.height() - 20))
-            self.body.show()
-            self.resize(min(self.settings.value("dock_width", 720, type=int), area.width() - 24),
-                        min(self.settings.value("dock_height", 620, type=int), area.height() - 24))
-            self.place_at_top(screen)
-            if not self.settings.value("reduce_motion", False, type=bool):
-                self.reveal_animation.stop()
-                self.body_effect.setEnabled(True)
-                self.reveal_animation.setStartValue(0)
-                self.reveal_animation.setEndValue(1)
-                self.reveal_animation.start()
+            width = self.settings.value("dock_width", 560, type=int)
+            height = self.settings.value("dock_height", 460, type=int)
+            target = self._target_geometry(max(380, width), max(360, height))
+            self._expanded_size = target.size()
+            self._transition(target, True)
         self.show()
         if focus:
             self.raise_()
@@ -344,23 +405,21 @@ class DockWindow(SweepWindow):
             self.prompt.setFocus()
 
     def place_at_top(self, screen=None):
-        screen = screen or QApplication.screenAt(QCursor.pos()) or QApplication.primaryScreen()
-        area = screen.availableGeometry()
-        self.move(area.x() + (area.width() - self.width()) // 2, area.y() + 8)
+        target = self._target_geometry(self.width(), self.height(), screen)
+        self.move(target.topLeft())
 
-    def collapse(self):
+    def collapse(self, *, manual=True):
+        if hasattr(self, "hover_timer"):
+            self.hover_timer.stop()
+            self.collapse_timer.stop()
         if self.expanded:
-            self.settings.setValue("dock_width", self.width())
-            self.settings.setValue("dock_height", self.height())
+            size = self._expanded_size if self.dock_animation.state() == QAbstractAnimation.State.Running else self.size()
+            self.settings.setValue("dock_width", size.width())
+            self.settings.setValue("dock_height", size.height())
         self.expanded = False
-        self.reveal_animation.stop()
-        self.body_effect.setOpacity(1)
-        self.body_effect.setEnabled(False)
-        self.body.hide()
-        self.setMinimumHeight(48)
-        self.setMaximumHeight(48)
-        self.resize(540, 48)
-        self.place_at_top()
+        if manual:
+            self._hover_suppressed = True
+        self._transition(self._target_geometry(260, 32), False)
 
     def reveal(self):
         self.expand(True)
@@ -374,19 +433,25 @@ class DockWindow(SweepWindow):
     def enterEvent(self, event):
         if hasattr(self, "hover_timer"):
             self.collapse_timer.stop()
-            if not self.expanded:
+            if not self.expanded and not self._hover_suppressed:
                 self.hover_timer.start(220)
         super().enterEvent(event)
 
     def leaveEvent(self, event):
+        self._hover_suppressed = False
         if hasattr(self, "hover_timer"):
             self.hover_timer.stop()
             self.collapse_timer.start(900)
         super().leaveEvent(event)
 
+    def _hover_expand(self):
+        if (not self._hover_suppressed and not self.expanded and self.underMouse()
+                and QApplication.activeModalWidget() is None):
+            self.expand(False)
+
     def auto_collapse(self):
         if not self.pinned and not self.underMouse() and not self.isActiveWindow() and QApplication.activeModalWidget() is None:
-            self.collapse()
+            self.collapse(manual=False)
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and event.position().y() < 48:
@@ -398,7 +463,7 @@ class DockWindow(SweepWindow):
             screen = QApplication.screenAt(event.globalPosition().toPoint()) or QApplication.primaryScreen()
             area = screen.availableGeometry()
             x = event.globalPosition().toPoint().x() - self._drag_offset.x()
-            self.move(max(area.left(), min(x, area.right() - self.width())), area.top() + 8)
+            self.move(max(area.left(), min(x, area.right() - self.width())), area.top())
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event):
@@ -645,14 +710,17 @@ class DockWindow(SweepWindow):
         if self.task["capability"] == "screen.read":
             self._screen_capture_pending = self.task["id"]
             self.hide()
+        self.timer.start(150)
         super().launch_task()
-        self.run_button.setText("Send ↑")
+        self.run_button.setText("")
         self.update_owl_state()
 
     def worker_finished(self, code, status):
         self.restore_after_capture()
         super().worker_finished(code, status)
-        self.run_button.setText("Send ↑")
+        self.run_button.setText("")
+        if self.process is None:
+            self.timer.stop()
         self.refresh_chat()
 
     def restore_after_capture(self):
@@ -776,7 +844,10 @@ class DockWindow(SweepWindow):
         messages = []
         thread = self.chat_store.get(self.thread_id)
         turns = thread["turns"]
-        self.conversation_title.setText(thread.get("title") if turns else "New conversation")
+        title = thread.get("title") or "New conversation"
+        self.conversation_title.setText(title[:65] + ("…" if len(title) > 65 else ""))
+        self.conversation_title.setToolTip(title)
+        self.conversation_title.setVisible(bool(turns))
         waiting = len(self.pending)
         working = self.process is not None
         replying = bool(working and self.task and self.task["capability"] in {"conversation", "context.answer"})
@@ -786,6 +857,7 @@ class DockWindow(SweepWindow):
         elif not working:
             detail += " · Ready when you are"
         self.conversation_detail.setText(detail)
+        self.conversation_detail.setVisible(working or bool(waiting))
         self.cancel_button.setVisible(working)
         self.update_composer()
         titles = {"web.search": "Searching the web", "web.scrape": "Reading the page",
@@ -1237,6 +1309,9 @@ class DockWindow(SweepWindow):
         reduce_motion = QCheckBox("Reduce motion")
         reduce_motion.setChecked(self.settings.value("reduce_motion", False, type=bool))
         layout.addWidget(reduce_motion)
+        reduce_transparency = QCheckBox("Reduce transparency (solid background)")
+        reduce_transparency.setChecked(self.settings.value("reduce_transparency", False, type=bool))
+        layout.addWidget(reduce_transparency)
         layout.addWidget(label("Ctrl + Alt + Space opens Sweep · Esc folds it away", "muted"))
         advanced_button = QPushButton("›  Advanced local settings")
         advanced_button.setObjectName("advanced")
@@ -1279,6 +1354,8 @@ class DockWindow(SweepWindow):
                 self.settings.setValue("allow_web", allow.isChecked())
                 self.settings.setValue("notifications", notifications.isChecked())
                 self.settings.setValue("reduce_motion", reduce_motion.isChecked())
+                self.settings.setValue("reduce_transparency", reduce_transparency.isChecked())
+                self.apply_appearance()
                 if startup.isChecked() != startup_enabled():
                     set_startup(startup.isChecked())
                 self.settings.sync()
@@ -1299,6 +1376,12 @@ class DockWindow(SweepWindow):
         speech_setup.clicked.connect(lambda: local_task("speech.setup", "Set up English speech recognition on this device"))
         buttons.accepted.connect(save)
         dialog.exec()
+
+    def shutdown(self):
+        self.dock_animation.stop()
+        self.hover_timer.stop()
+        self.collapse_timer.stop()
+        super().shutdown()
 
     def closeEvent(self, event):
         if self.closing:

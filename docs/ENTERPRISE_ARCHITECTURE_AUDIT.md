@@ -191,3 +191,44 @@ storage, with boundary and rollback tests before native integration. Every field
 must retain evidence or explicitly report missing/ambiguous.
 No pilot/commercial readiness claim until the remaining security, representative
 data, performance and deployment gates have measured evidence.
+
+
+## Native glass material decision (2026-12-02)
+
+Reference: Goldfish’s public [aquarium dock demonstration](https://goldfish.sh/)
+and [chat interaction guide](https://docs.goldfish.sh/guides/chat/) were inspected.
+The installed reference could not be independently inspected because the Computer
+Use native pipe was unavailable after the documented recovery sequence. This is
+an inspired native implementation, not evidence of exact visual parity.
+
+Reuse PySide6 Widgets, existing task/permission boundaries and one dock. No web
+host, new dependency, copied brand assets or model download. The dock uses a
+260×32 collapsed bar, a 560×460 default expanded view (existing saved sizes remain),
+finite OutCubic geometry/opacity transitions, a compact composer and original
+vector controls. User text bubbles resize with the viewport; task results retain
+source, artifact, permission and recovery controls. No idle animation loop;
+worker event polling runs only during active work.
+
+An initial near-opaque dark candidate was rejected by the user. Testing also
+showed the documented default DWM system backdrop hid the underlying colors.
+The corrected material uses native low-tint acrylic plus translucent Qt painting,
+not a captured/blurred desktop bitmap. The isolated Windows adapter uses
+[SetWindowCompositionAttribute](https://learn.microsoft.com/en-us/windows/win32/dwm/setwindowcompositionattribute)
+and its accent policy, whose use in native window materials was checked against
+[Tauri's primary implementation](https://github.com/tauri-apps/window-vibrancy/blob/dev/src/windows.rs).
+Microsoft does not recommend that compatibility API as a stable SDK contract;
+therefore it is capability/version guarded (Windows build 17763+), with a solid
+fallback on failure. Windows high contrast and reduced-transparency settings,
+and Sweep's own reduced-transparency choice, disable it. No Tauri dependency or
+library code is bundled. High contrast uses the system palette.
+
+On Windows build 26200, the real compositor test placed a synthetic color/stripe
+fixture behind the dock. Stripe contrast fell from 127.65 to 0.80, while two
+background color regions remained distinguishable (RGB distance 86). This
+checks blur and visible translucency, rather than treating an accepted API call
+as proof. It is a single-machine check, not broad Windows compatibility or GPU
+performance certification. `scripts/verify_dock_appearance.py --compositor`
+reproduces the isolated test; its capture is test-only. Five-second idle samples
+reported 0.052% expanded and 0.026% collapsed total-machine CPU for the Sweep
+process; DWM/GPU work is not included. Packaged validation is tracked in the
+continuation state.

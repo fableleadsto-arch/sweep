@@ -31,11 +31,17 @@ upgrading or uninstalling.
   again for a fresh capture. This is OCR, not continuous monitoring or a general
   visual clicking agent. Windows needs an installed OCR language.
 - Hover over the top bar or click it to expand the chat. **Pin** keeps it expanded;
-  **Esc** or the minus button collapses it. Drag the bar to move it and use the
+  **Esc** or the upward chevron folds it away. Drag the bar to move it and use the
   bottom-right grip to resize the expanded chat.
+- The compact bar opens into a translucent glass chat panel with a reflective
+  rim and native Windows backdrop blur. **Reduce transparency** in Settings uses
+  a solid background; Windows accessibility preferences take precedence. On
+  unsupported systems, the solid fallback keeps controls readable. **Reduce
+  motion** removes expand/fold animation. Motion stops after each transition,
+  and worker polling stops when there is no active task.
 - Type a message and press **Enter** to send; **Shift+Enter** inserts a new line.
   The composer grows for multiline messages. The conversation title and waiting
-  count sit above the chat; **Stop** appears while a task is active. Secondary
+  count sit above the chat; the **square Stop control** appears while a task is active. Secondary
   result actions are available under **More**.
   Chat, desktop actions, search, scraping and research share this one input.
   Ordinary conversation runs locally and streams as a plain chat bubble. It does
@@ -46,13 +52,13 @@ upgrading or uninstalling.
   `search Python documentation`, `research Python packaging`, or
   `scrape https://example.com`. Named sites resolve to actual URLs; if a requested
   browser is unavailable, Sweep reports that instead of silently using another.
-- Choose **Attach**, press **Ctrl+O**, or drop a local file. Send an image with a
+- Choose the **paperclip** (Attach files), press **Ctrl+O**, or drop a local file. Send an image with a
   question about its text, objects or location clues. Use `inspect locally` or
   `metadata only` for metadata and local OCR without a visual-model request.
   Documents and datasets receive readable previews, profiles and output-file
   cards in the conversation. Recordings can produce local transcripts; videos can
   produce sampled-frame previews and descriptions. See the file examples below.
-- **History** searches and reopens saved conversations and earlier task results. The plus
+- The **History clock icon** searches and reopens saved conversations and earlier task results. The plus
   button starts a new chat. Each chat keeps its own recent model context, including
   completed tool results. Context is captured when a message is submitted.
 - Follow up on an earlier file or result: `What does this document say about cancellation?`
