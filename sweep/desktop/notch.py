@@ -262,7 +262,9 @@ class NotchShell:
         # Do not squeeze fixed-size controls into a shrinking notch. The owl
         # rides the leading edge; input returns only once there is room for it.
         controls_visible = self.expanded and self._reveal_progress >= .82
-        self.prompt.setVisible(controls_visible)
+        # Keep the input focusable throughout opening: a hotkey user can start
+        # typing immediately, before the decorative transition has finished.
+        self.prompt.setVisible(self.expanded)
         self.header_actions.setVisible(controls_visible)
         self.body_effect.setOpacity(self._reveal_progress)
         self._layout_surfaces()

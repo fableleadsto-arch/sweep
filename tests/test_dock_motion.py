@@ -42,6 +42,7 @@ def test_dock_grows_from_top_edge_and_fold_returns_to_small_bar(dock):
     sizes = []
     window.geometry_animation.valueChanged.connect(lambda rect: sizes.append(rect.height()))
     window.reveal()
+    assert not window.prompt.isHidden(), "Opening motion must not block immediate typing"
     settle(app, window)
     assert any(30 < height < 480 for height in sizes)
     assert window.y() == area.top()
