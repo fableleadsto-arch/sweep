@@ -29,8 +29,8 @@ Finish this UI and verify it before returning to any other backlog.
 Dec2 user priority: make the native dock's appearance and motion closely follow
 the Goldfish companion, with glossy glass surfaces, polished transitions and a
 usable chat-first layout. The first dark candidate was rejected; the corrected
-source now has measured native blur and visible background translucency. New
-packaged/installed validation is pending; exact Goldfish parity is not claimed. Reuse the native
+source now has measured native blur and visible background translucency. The Dec3
+floating-notch package and installed checks passed; exact Goldfish parity is not claimed. Reuse the native
 Qt shell and preserve the Nov28 chat, permissions and resource improvements. This
 UI milestone now precedes the pending Tor/source-tracing and enterprise work.
 
@@ -82,7 +82,7 @@ pairing, multi-device TLS, expiry/crash recovery and broader tenant isolation st
 missing. Never send confidential business files to untrusted peers. Do not expand
 hosting ahead of the first coherent TradeOps workflow.
 
-## Floating notch source milestone (2026-12-03)
+## Floating notch release milestone (2026-12-03)
 
 - Replaced the enclosing panel with a 44×30 owl notch, 136×30 hover strip and
   380×48 default input bar above floating bubbles. The grid menu contains history,
@@ -113,7 +113,16 @@ hosting ahead of the first coherent TradeOps workflow.
   [the notch evaluation](evaluations/notch-dock-2026-12-03.json). Native compositor
   screenshots use a wholly synthetic desktop; Computer Use's native pipe remains
   unavailable, so no independent OS mouse/keyboard inspection is claimed.
-  Exact Goldfish timing/visual parity is not established. Packaging is pending.
+  Exact Goldfish timing/visual parity is not established.
+- Built, committed/pushed and installed runtime `26f846bf3`. All 12 checks passed
+  with both packaged and installed workers outside the repository. These flows
+  use the source Qt test driver with the frozen worker; separate actual frozen
+  GUI smoke checks exercise opening/folding, startup and clean exit. The final
+  keyboard/motion/lifecycle regression passed 23 tests.
+- Installed samples: substantive chat 24.15 s (first preview 22.05 s), project
+  recall 4.75 s, observed app launch 4.26 s, screen OCR 3.72 s and saved-screen
+  follow-up 18.12 s. Single synthetic runs under differing cache/load conditions,
+  not a latency guarantee. Upgrade preserved 60 personal files hash-for-hash.
 
 ## Glass dock source milestone (2026-12-02)
 
@@ -153,12 +162,21 @@ Historical, superseded by the Dec3 floating-notch layout; never installed.
 
 ## Current verified release
 
-Installed code release: **`efd351b4c566dd528f070af30eddf4e0aaa08aac`**, committed
-and pushed. Installer: `dist/Sweep-Setup.exe`, **126,100,630 bytes**. The Nov28
+Installed code release: **`26f846bf312573fe3e1f7f03245083536f3050f4`**, committed
+and pushed. Installer: `dist/Sweep-Setup.exe`, **126,133,598 bytes**. The Dec3
 upgrade preserved all **60 personal files hash-for-hash**. Dirty-tree provenance
 is explicit; unrelated user work was not committed. The installer remains unsigned.
-The Dec2 UI changes are a separate, in-progress milestone; they are not included
-in this installed runtime.
+The new floating-notch UI replaces the Nov28 installed layout. Package and
+installed verification passed app/setup checksums, all **3,110** payload CRCs,
+**27** native-library hashes and **28** license-notice hashes. Isolated frozen
+app/setup startup and clean-exit checks passed: package **6.29 / 14.60 s**,
+installed **10.47 / 6.43 s**. No new models or inference frameworks were bundled.
+See [Dec3 release evidence](evaluations/notch-dock-2026-12-03.json).
+
+## Retained companion foundation (2026-11-28)
+
+The following measurements belong to the previous `efd351b4c` release; they are
+historical evidence, not new measurements of the Dec3 UI.
 
 The Nov28 release is verified: ordinary chat uses
 plain streaming and no per-thread local consent/task-result chrome. A desktop
@@ -401,11 +419,12 @@ host's native client and the enterprise products are not completed by this relea
 
 ## Next action and release gate
 
-The Dec3 floating-notch source gate is complete; finish packaged/installed checks
-and personal-data preservation before replacing the release. Use the user's five
-screenshots as the layout reference and keep UI refinement ahead of other work.
-Do not claim exact reference parity without evidence.
-Then continue original-source tracing and explicit Tor access (both requested,
+The Dec3 floating-notch source/package/installed gate is complete and the release
+is installed with personal data preserved. Keep UI refinement ahead of other work:
+use the user's five screenshots and any subsequent feedback as the reference.
+Exact reference parity and independent OS-input inspection remain unverified;
+passing functional checks does not establish that the user accepts the design.
+After the UI priority is satisfied, continue original-source tracing and explicit Tor access (both requested,
 neither completed), and evaluate compact learned chat models against actual
 conversation quality before adopting any checkpoints. Preserve regular public
 browsing and native action permissions. Return to local workspace/version storage and correction

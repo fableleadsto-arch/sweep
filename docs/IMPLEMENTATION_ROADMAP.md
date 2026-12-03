@@ -10,12 +10,22 @@ tiny owl notch, 136×30 hover strip, 380×48 input bar and floating chat bubbles
 The input stays above the messages; folding moves them upward. Preserve chat,
 tasks, settings/history and accessibility. An owned native notch window confines
 Windows acrylic to the input surface; the transparent message window has a
-surface-only hit region. The Dec2 installer was withheld. Source, package and
-installed checks must pass for the new structure before resuming the backlog.
+surface-only hit region. The Dec2 installer was withheld. The new source, package
+and installed checks passed; keep UI refinement ahead of the remaining backlog.
+
+**2026-12-03 floating-notch checkpoint:** runtime `26f846bf3` is committed, pushed,
+built and installed. All 12 real companion flows passed at source/package/installed
+stages; actual frozen GUI open/fold/startup checks and full payload verification
+passed. The 126,133,598-byte installer preserved 60 personal files. Broad desktop
+regression passed 883 tests with six Windows symlink skips; the final keyboard,
+motion and lifecycle checks passed 23 tests. [Release evidence](evaluations/notch-dock-2026-12-03.json)
+records the compositor checks and timings. Exact Goldfish parity, independent
+OS-input inspection and user design acceptance remain unverified; cold inference
+latency is unresolved. This checkpoint does not complete the enterprise roadmap.
 
 **2026-12-02 explicit priority change:** inspect Goldfish's actual companion dock
 and use its glass treatment, layout and motion as the native UI reference. This
-work is in progress ahead of Tor/source tracing and enterprise increments. Retain
+priority remains ahead of Tor/source tracing and enterprise increments. Retain
 working chat/history/settings, keyboard access, screen/action permissions and
 light idle resource use. Verify real narrow/long layouts, animation cancellation
 and reduced-motion behavior; repeat package/installed checks before releasing.

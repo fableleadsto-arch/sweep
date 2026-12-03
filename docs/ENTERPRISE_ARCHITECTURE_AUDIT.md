@@ -1,7 +1,7 @@
 # Sweep enterprise architecture audit
 
-Baseline audit: 2026-10-28, runtime `3ae1258be`. Updated: 2026-12-02.
-Current verified desktop runtime: `efd351b4c`. Status: **Partially implemented**
+Baseline audit: 2026-10-28, runtime `3ae1258be`. Updated: 2026-12-03.
+Current verified desktop runtime: `26f846bf3`. Status: **Partially implemented**
 (Phase 0). Governing requirements: [master directive](directives/SWEEP_ENTERPRISE_MASTER.md)
 and [resource directive](directives/SWEEP_IMPLEMENTATION_RESOURCES.md).
 
@@ -82,7 +82,7 @@ Statuses refer to the specifically described scope, not an entire product.
 
 | Capability | Status | Evidence and remaining boundary |
 | --- | --- | --- |
-| Native dock, installer, chat history, recovery UI | Implemented and tested | Nov28 packaged/installed flows and upgrade preserved 60 personal files. Dec2 Goldfish-inspired glass/motion redesign is in progress, not yet release-verified. |
+| Native dock, installer, chat history, recovery UI | Implemented and tested | Dec3 floating-notch source/package/installed flows passed; upgrade preserved 60 personal files. Actual frozen GUI open/fold smoke passed. Exact Goldfish parity and user design acceptance remain unverified. |
 | Local conversational inference | Implemented and tested | Nov28 installed casual chat: first preview 2.05 s / total 5.90 s with the model already loaded; source cold sample 25.11 s / 28.24 s. Prose/action guards and private-lookup routing tested. General conversation quality and cold latency remain limitations. |
 | Basic desktop launch / named browser URLs | Implemented and tested | Prior installed launch/intent tests; no general observe-act-verify agent. |
 | Bounded PDF/DOCX/text/data ingestion | Implemented and tested | Real packaged workers; page text and original hashes; limited formats and extraction. |
@@ -180,10 +180,11 @@ supports the feature comparison, not a performance claim for Sweep.
 ## Next acceptance gate
 
 Follow the user's companion-first priority in [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md).
-The Nov28 packaged/installed gate passed. The Dec2 explicit priority is a
-Goldfish-inspired native dock appearance/motion pass, preserving functional chat,
-permissions and bounded resource use. Visual and installed verification of that
-new work is pending. Then resume requested Tor/source tracing and the enterprise
+The Dec3 floating-notch source/package/installed gate passed. Keep the user's
+Goldfish-inspired native UI priority ahead of the other backlog, using the five
+supplied screenshots and subsequent feedback. Functional checks and compositor
+measurements do not establish exact reference parity or user design acceptance.
+After that UI priority, resume requested Tor/source tracing and the enterprise
 sequence. Initial TradeOps, threat and evaluation contracts are now recorded;
 source-only versioned snapshots and exact references reuse the local
 reader without migration. Next add workspace ownership and correction/version
@@ -273,3 +274,12 @@ Character Map's actual window appeared after 1.669 seconds in a bounded probe.
 The default now uses the existing three-second maximum. Unobserved launches
 still report only acceptance. Native-launch contract checks passed (44 tests),
 and the complete real companion flow subsequently passed all 12 checks.
+
+Release `26f846bf3` subsequently passed all 12 checks with packaged and installed
+workers. These use a source Qt driver; separate actual frozen GUI smoke checks
+verify opening/folding and clean exit. The installer is 126,133,598 bytes; all
+3,110 installed payload CRCs, 27 native-library hashes and 28 notices passed.
+The upgrade preserved 60 personal files hash-for-hash. Final keyboard/motion and
+lifecycle checks passed 23 tests, after 883 broad regression passes and six
+Windows symlink skips. See [release evidence](evaluations/notch-dock-2026-12-03.json)
+for exact samples and limits, including unresolved cold local inference latency.

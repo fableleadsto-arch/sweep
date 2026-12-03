@@ -27,7 +27,7 @@
     "reduce_transparency": false
   },
   "date": "2026-12-03",
-  "stage": "source verified; packaging pending",
+  "stage": "source, packaged and installed verified",
   "source_flow": [
     {
       "request": "yo Sweep",
@@ -129,5 +129,216 @@
     "Cold local chat remains slow",
     "Exact reference parity not established"
   ],
-  "final_motion_and_lifecycle_passed": 23
+  "final_motion_and_lifecycle_passed": 23,
+  "release": {
+    "runtime_revision": "26f846bf312573fe3e1f7f03245083536f3050f4",
+    "setup_bytes": 126133598,
+    "setup_sha256": "dcc04dac56af705dfda925dfee2ce2b7534607d73f056808db95e6dd86e78911",
+    "preserved_personal_files": 60,
+    "preservation_method": "hash-for-hash before and after upgrade",
+    "dirty_tree_provenance_explicit": true,
+    "payload": {
+      "revision": "26f846bf312573fe3e1f7f03245083536f3050f4",
+      "payload_files": 3110,
+      "native_libraries_verified": 27,
+      "notices_verified": 28,
+      "checksums": "passed",
+      "installed_payload": true,
+      "setup_bytes": 126133598
+    },
+    "packaged_native_startup": [
+      {
+        "native": "app",
+        "clean_exit": true,
+        "elapsed_s": 6.29
+      },
+      {
+        "native": "setup",
+        "clean_exit": true,
+        "elapsed_s": 14.6
+      }
+    ],
+    "installed_native_startup": [
+      {
+        "native": "app",
+        "clean_exit": true,
+        "elapsed_s": 10.47
+      },
+      {
+        "native": "setup",
+        "clean_exit": true,
+        "elapsed_s": 6.43
+      }
+    ],
+    "native_startup_scope": "Actual frozen GUI opens and folds the notch, then exits cleanly; isolated settings and controller directories.",
+    "flow_scope": "Source Qt test driver with source/packaged/installed worker; synthetic chat, files and screen fixture. Not independent OS input automation."
+  },
+  "packaged_flow": {
+    "passed": true,
+    "checks": 12,
+    "approvals": [
+      "Allow this task?",
+      "Create a transformed copy?",
+      "Create a transformed copy?",
+      "Read your screen?"
+    ],
+    "observations": [
+      {
+        "request": "yo Sweep",
+        "capability": "conversation",
+        "elapsed_s": 9.61,
+        "first_preview_s": null
+      },
+      {
+        "request": "today was rough ngl, can u give me one short suggestion?",
+        "capability": "conversation",
+        "elapsed_s": 22.85,
+        "first_preview_s": 20.95
+      },
+      {
+        "request": "show me an example of a kind message to a friend who had a bad day",
+        "capability": "conversation",
+        "elapsed_s": 10.09,
+        "first_preview_s": 3.06
+      },
+      {
+        "request": "All cats are mammals. All mammals are animals. Are all cats animals?",
+        "capability": "conversation",
+        "elapsed_s": 1.09,
+        "first_preview_s": null
+      },
+      {
+        "request": "My project is called Lumen. Suggest one short next step for organizing its notes.",
+        "capability": "conversation",
+        "elapsed_s": 7.47,
+        "first_preview_s": 4.02
+      },
+      {
+        "request": "What is my project called?",
+        "capability": "conversation",
+        "elapsed_s": 3.76,
+        "first_preview_s": 2.88
+      },
+      {
+        "request": "calculate 17 * 23",
+        "capability": "computer.command",
+        "elapsed_s": 1.36,
+        "first_preview_s": null
+      },
+      {
+        "request": "open character map",
+        "capability": "computer.command",
+        "elapsed_s": 2.49,
+        "first_preview_s": null
+      },
+      {
+        "request": "Remove duplicate rows",
+        "capability": "data.transform",
+        "elapsed_s": 1.5,
+        "first_preview_s": null
+      },
+      {
+        "request": "Now convert it to JSON",
+        "capability": "data.transform",
+        "elapsed_s": 1.9,
+        "first_preview_s": null
+      },
+      {
+        "request": "Read my screen",
+        "capability": "screen.read",
+        "elapsed_s": 3.95,
+        "first_preview_s": null
+      },
+      {
+        "request": "What were the two quantities in that screen text?",
+        "capability": "context.answer",
+        "elapsed_s": 27.01,
+        "first_preview_s": 23.78
+      }
+    ]
+  },
+  "installed_flow": {
+    "passed": true,
+    "checks": 12,
+    "approvals": [
+      "Allow this task?",
+      "Create a transformed copy?",
+      "Create a transformed copy?",
+      "Read your screen?"
+    ],
+    "observations": [
+      {
+        "request": "yo Sweep",
+        "capability": "conversation",
+        "elapsed_s": 4.38,
+        "first_preview_s": null
+      },
+      {
+        "request": "today was rough ngl, can u give me one short suggestion?",
+        "capability": "conversation",
+        "elapsed_s": 24.15,
+        "first_preview_s": 22.05
+      },
+      {
+        "request": "show me an example of a kind message to a friend who had a bad day",
+        "capability": "conversation",
+        "elapsed_s": 12.66,
+        "first_preview_s": 5.32
+      },
+      {
+        "request": "All cats are mammals. All mammals are animals. Are all cats animals?",
+        "capability": "conversation",
+        "elapsed_s": 2.39,
+        "first_preview_s": null
+      },
+      {
+        "request": "My project is called Lumen. Suggest one short next step for organizing its notes.",
+        "capability": "conversation",
+        "elapsed_s": 10.52,
+        "first_preview_s": 5.17
+      },
+      {
+        "request": "What is my project called?",
+        "capability": "conversation",
+        "elapsed_s": 4.75,
+        "first_preview_s": 3.33
+      },
+      {
+        "request": "calculate 17 * 23",
+        "capability": "computer.command",
+        "elapsed_s": 2.57,
+        "first_preview_s": null
+      },
+      {
+        "request": "open character map",
+        "capability": "computer.command",
+        "elapsed_s": 4.26,
+        "first_preview_s": null
+      },
+      {
+        "request": "Remove duplicate rows",
+        "capability": "data.transform",
+        "elapsed_s": 3.19,
+        "first_preview_s": null
+      },
+      {
+        "request": "Now convert it to JSON",
+        "capability": "data.transform",
+        "elapsed_s": 3.29,
+        "first_preview_s": null
+      },
+      {
+        "request": "Read my screen",
+        "capability": "screen.read",
+        "elapsed_s": 3.72,
+        "first_preview_s": null
+      },
+      {
+        "request": "What were the two quantities in that screen text?",
+        "capability": "context.answer",
+        "elapsed_s": 18.12,
+        "first_preview_s": 15.68
+      }
+    ]
+  }
 }
