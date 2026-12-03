@@ -33,6 +33,7 @@ def main():
     os.environ["SWEEP_DESKTOP_DIR"] = str(root)
     os.environ["SWEEP_CONTROLLER_DIR"] = str(workspace / "controller")
     from PySide6.QtCore import Qt
+    from PySide6.QtGui import QPainter
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QVBoxLayout, QWidget
 
@@ -119,15 +120,21 @@ def main():
         app.processEvents()
         time.sleep(1)
         run("Read my screen", lambda r: all(word in r.get("text", "") for word in ("Lumen", "12", "10")))
-        assert window.isVisible()
+        assert window.isVisible() and window.handle.isVisible()
         fixture.hide()
         run("What were the two quantities in that screen text?", lambda r: "12" in r["message"] and "10" in r["message"])
         window.reveal()
         app.processEvents()
-        window.grab().save(str(workspace / "verified-dock.png"))
+        def save_dock(name):
+            pixmap = window.grab()
+            painter = QPainter(pixmap)
+            painter.drawPixmap(window._bar_rect.topLeft(), window.handle.grab())
+            painter.end()
+            pixmap.save(str(workspace / name))
+        save_dock("verified-dock.png")
         window.resize(380, 650)
         app.processEvents()
-        window.grab().save(str(workspace / "narrow-dock.png"))
+        save_dock("narrow-dock.png")
         summary = {"workspace": str(workspace), "worker_executable": str(args.exe or "source"),
                    "approvals": approvals, "observations": observations}
         (workspace / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")

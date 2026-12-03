@@ -80,6 +80,7 @@ class DataPreview(QTableWidget):
 class ChatTranscript(QScrollArea):
     anchorClicked = Signal(QUrl)
     exampleRequested = Signal(str)
+    surfacesChanged = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -87,6 +88,7 @@ class ChatTranscript(QScrollArea):
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setObjectName("transcript")
+        self.viewport().setAutoFillBackground(False)
         self.setAccessibleName("Sweep conversation")
         self._plain_text = ""
         self._signature = None
@@ -103,27 +105,39 @@ class ChatTranscript(QScrollArea):
         self.content = QWidget()
         self.content.setObjectName("chatContent")
         self.layout = QVBoxLayout(self.content)
-        self.layout.setContentsMargins(12, 12, 12, 18)
-        self.layout.setSpacing(20)
+        self.layout.setContentsMargins(10, 2, 10, 12)
+        self.layout.setSpacing(12)
         self.setWidget(self.content)
+        self.content.setAutoFillBackground(False)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self._fit_user_bubbles()
+        self.surfacesChanged.emit()
+
+    def floating_surfaces(self):
+        """Only painted, interactive surfaces belong in the desktop hit region."""
+        return [widget for widget in self.content.findChildren(QWidget)
+                if widget.objectName() in {"userMessage", "assistantMessage", "suggestion"}]
 
     def _fit_user_bubbles(self):
         # Size from the actual viewport, including a visible scrollbar. A
         # resized dock should never leave a fixed-width bubble outside its edge.
-        width = max(1, int((self.viewport().width() - 24) * 0.85))
-        for card in self.content.findChildren(QFrame, "userMessage"):
+        available = max(1, self.viewport().width() - 20)
+        for card in self.content.findChildren(QFrame):
+            if card.objectName() not in {"userMessage", "assistantMessage"}:
+                continue
+            width = max(1, int(available * .88)) if card.property("conversation") else available
             text = card.property("messagePlainText") or ""
             content = card.findChild(QLabel, "messageText")
-            if card.findChild(QLabel, "attachmentCaption") or card.findChild(QLabel, "chatImage"):
+            if (not card.property("conversation") or card.findChild(QLabel, "attachmentCaption")
+                    or card.findChild(QLabel, "chatImage")):
                 natural = width
             else:
                 metrics = content.fontMetrics() if content else card.fontMetrics()
                 natural = max((metrics.horizontalAdvance(line) for line in text.splitlines()), default=40) + 32
-            card.setFixedWidth(min(width, 560, max(64, natural)))
+            card.setFixedWidth(min(width, 560, max(48, natural)))
+        self.surfacesChanged.emit()
 
     def toPlainText(self):
         return self._plain_text
@@ -133,9 +147,11 @@ class ChatTranscript(QScrollArea):
             self.verticalScrollBar().setValue(maximum)
 
     def _restore_scroll(self):
+        self._fit_user_bubbles()
         following, position = self._scroll_target
         bar = self.verticalScrollBar()
         bar.setValue(bar.maximum() if following else min(position, bar.maximum()))
+        self.surfacesChanged.emit()
 
     def _text(self, value: str, name="messageText") -> QLabel:
         widget = QLabel(rich_text(value))
@@ -217,23 +233,12 @@ class ChatTranscript(QScrollArea):
         frame = QFrame()
         frame.setObjectName("welcome")
         layout = QVBoxLayout(frame)
-        layout.setContentsMargins(10, 8, 10, 8)
-        layout.setSpacing(8)
-        layout.addStretch(1)
-        title = QLabel("Hey, I’m Sweep.")
-        title.setObjectName("welcomeTitle")
-        title.setWordWrap(True)
-        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(title)
-        description = self._text("Ask, explore, or just talk.", "welcomeDescription")
-        description.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(description)
-        layout.addStretch(1)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
         chips = QHBoxLayout()
         chips.setSpacing(6)
         chips.addStretch(1)
         for title, request in (
-            ("Just chat", "Hey Sweep"),
             ("Read my screen", "__screen__"),
             ("Add a file", "__attach__"),
         ):
@@ -242,10 +247,10 @@ class ChatTranscript(QScrollArea):
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.clicked.connect(lambda checked=False, value=request: self.exampleRequested.emit(value))
             chips.addWidget(button)
-        chips.addStretch(1)
         layout.addLayout(chips)
-        self.layout.addWidget(frame, 1)
-        self._plain_text = "Hey, I’m Sweep.\nAsk, explore, or just talk."
+        self.layout.addWidget(frame)
+        self.layout.addStretch(1)
+        self._plain_text = "Read my screen · Add a file"
 
     def _card(self, message: dict):
         user = message.get("role") == "user"
@@ -261,19 +266,17 @@ class ChatTranscript(QScrollArea):
                 or message.get("kind") == "conversation")
         card.setProperty("conversation", conversation)
         card.setAccessibleName("Your message" if user else "Sweep reply" if conversation else "Sweep task result")
-        if user:
-            card.setProperty("messagePlainText", str(message.get("text", "")))
+        card.setProperty("messagePlainText", str(message.get("text", "")))
         body = QVBoxLayout(card)
-        body.setContentsMargins(15, 11, 15, 12) if user else body.setContentsMargins(
-            2 if conversation else 15, 4 if conversation else 12,
-            2 if conversation else 15, 2 if conversation else 12,
-        )
-        body.setSpacing(10)
+        body.setContentsMargins(13, 8, 13, 9) if conversation or user else body.setContentsMargins(14, 12, 14, 12)
+        body.setSpacing(8)
         if not user and not conversation:
             heading = QHBoxLayout()
-            role = QLabel("SWEEP")
-            role.setObjectName("messageRole")
-            heading.addWidget(role)
+            from .owl import Owl
+            owl = Owl()
+            owl.setFixedSize(20, 20)
+            owl.set_state({"running": "working", "completed": "success", "failed": "attention"}.get(message.get("state"), "idle"))
+            heading.addWidget(owl)
             if message.get("state_label"):
                 state = QLabel(message["state_label"])
                 state.setObjectName("taskState")
@@ -300,10 +303,15 @@ class ChatTranscript(QScrollArea):
         if value:
             text_label = self._text(value)
             body.addWidget(text_label)
-        if message.get("state") == "running" and message.get("kind") != "conversation":
+            if conversation and not user:
+                card.setContextMenuPolicy(Qt.ContextMenuPolicy.ActionsContextMenu)
+                card.addAction("Copy response", lambda: QApplication.clipboard().setText(card.property("messagePlainText") or ""))
+                text_label.setToolTip("Select text to copy, or right-click the bubble for the whole response")
+        if message.get("state") == "running" and message.get("kind") != "conversation" and isinstance(message.get("progress"), int):
             progress = QProgressBar()
             progress.setAccessibleName("Task in progress")
-            progress.setRange(0, 0)
+            progress.setRange(0, 100)
+            progress.setValue(max(0, min(100, message["progress"])))
             progress.setTextVisible(False)
             progress.setFixedHeight(3)
             body.addWidget(progress)
@@ -351,7 +359,7 @@ class ChatTranscript(QScrollArea):
             body.addWidget(table)
         self._artifacts(message.get("artifacts", []), body)
         actions = message.get("actions", [])
-        if actions or (value and not user and message.get("state") not in {"running", "queued"}):
+        if actions or (value and not user and not conversation and message.get("state") not in {"running", "queued"}):
             buttons = QHBoxLayout()
             buttons.setSpacing(6)
             for title, url, primary in actions[:1]:
@@ -374,9 +382,11 @@ class ChatTranscript(QScrollArea):
                 copy.clicked.connect(lambda: QApplication.clipboard().setText(value))
                 buttons.addWidget(copy)
             body.addLayout(buttons)
-        row.addWidget(card, 0 if user else 1)
+        row.addWidget(card, 0)
         if user:
             row.addSpacing(2)
+        else:
+            row.addStretch(1)
         self.layout.addLayout(row)
         return text_label
 
@@ -416,6 +426,7 @@ class ChatTranscript(QScrollArea):
                 if shape is None or shape != self._stream_shapes[prefix] or text_label is None:
                     break
                 text_label.setText(rich_text(str(messages[prefix].get("text", ""))))
+                text_label.parentWidget().setProperty("messagePlainText", str(messages[prefix].get("text", "")))
             prefix += 1
         self._row_signatures = rows
         self._stream_shapes = stream_shapes

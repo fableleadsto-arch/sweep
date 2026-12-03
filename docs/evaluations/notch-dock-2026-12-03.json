@@ -1,0 +1,133 @@
+{
+  "clear_gap_max_rgb_difference": 0,
+  "notch_acrylic": {
+    "clear_stripe_contrast": 98.34,
+    "blurred_stripe_contrast": 0.11
+  },
+  "expanded": {
+    "wall_s": 5.01,
+    "cpu_s": 0.0312,
+    "machine_cpu_percent": 0.052,
+    "worker_polling": false,
+    "mask_timer": false
+  },
+  "collapsed": {
+    "wall_s": 5.007,
+    "cpu_s": 0.0469,
+    "machine_cpu_percent": 0.078,
+    "worker_polling": false,
+    "mask_timer": false
+  },
+  "passed": true,
+  "qt_renders_only": false,
+  "native_backdrop_accepted": true,
+  "system_visual_preferences": {
+    "high_contrast": false,
+    "reduce_motion": false,
+    "reduce_transparency": false
+  },
+  "date": "2026-12-03",
+  "stage": "source verified; packaging pending",
+  "source_flow": [
+    {
+      "request": "yo Sweep",
+      "capability": "conversation",
+      "elapsed_s": 1.98,
+      "first_preview_s": null,
+      "message": "Hey! What's on your mind?"
+    },
+    {
+      "request": "today was rough ngl, can u give me one short suggestion?",
+      "capability": "conversation",
+      "elapsed_s": 23.74,
+      "first_preview_s": 20.79,
+      "message": "Sure, how about taking a short break and doing something you enjoy, like reading a book or listening to music?"
+    },
+    {
+      "request": "show me an example of a kind message to a friend who had a bad day",
+      "capability": "conversation",
+      "elapsed_s": 13.72,
+      "first_preview_s": 4.4,
+      "message": "Sure, here's a simple message you can send:\n\n\"Hey [Friend's Name], I'm here for you. Remember, it's okay to have bad days. Take care of yourself and don't hesitate to reach out if you need anything. Take care!\"\n\nThis message is friendly, supportive, and shows that you're there to offer comfort and understanding."
+    },
+    {
+      "request": "All cats are mammals. All mammals are animals. Are all cats animals?",
+      "capability": "conversation",
+      "elapsed_s": 2.43,
+      "first_preview_s": null,
+      "message": "Yes. From your premises, all cats are animals (cats -> mammals -> animals)."
+    },
+    {
+      "request": "My project is called Lumen. Suggest one short next step for organizing its notes.",
+      "capability": "conversation",
+      "elapsed_s": 14.12,
+      "first_preview_s": 6.79,
+      "message": "A great next step could be to create a digital notebook or a project management tool like Google Keep or Trello to organize your notes, tasks, and ideas. This will help keep everything in one place and make it easier to find what you need."
+    },
+    {
+      "request": "What is my project called?",
+      "capability": "conversation",
+      "elapsed_s": 5.96,
+      "first_preview_s": 4.65,
+      "message": "Your project is called Lumen."
+    },
+    {
+      "request": "calculate 17 * 23",
+      "capability": "computer.command",
+      "elapsed_s": 2.27,
+      "first_preview_s": null,
+      "message": "17 * 23 = 391"
+    },
+    {
+      "request": "open character map",
+      "capability": "computer.command",
+      "elapsed_s": 3.87,
+      "first_preview_s": null,
+      "message": "Opened character map; its application window is visible."
+    },
+    {
+      "request": "Remove duplicate rows",
+      "capability": "data.transform",
+      "elapsed_s": 3.1,
+      "first_preview_s": null,
+      "message": "Removed duplicates from orders.csv. 3 input rows \u2192 2 output rows. Saved a new CSV file; the original is unchanged."
+    },
+    {
+      "request": "Now convert it to JSON",
+      "capability": "data.transform",
+      "elapsed_s": 3.48,
+      "first_preview_s": null,
+      "message": "Converted data-dd7b07643894.csv. 2 input rows \u2192 2 output rows. Saved a new JSON file; the original is unchanged."
+    },
+    {
+      "request": "Read my screen",
+      "capability": "screen.read",
+      "elapsed_s": 5.19,
+      "first_preview_s": null,
+      "message": "I read the visible text on your primary display. This is a single capture; OCR can make mistakes. The screenshot was discarded. Recognized text stays in this chat."
+    },
+    {
+      "request": "What were the two quantities in that screen text?",
+      "capability": "context.answer",
+      "elapsed_s": 16.7,
+      "first_preview_s": 13.93,
+      "message": "Invoice quantity 12 and Packing quantity 10\n\nSource excerpts supplied:\n[1] Screen text\n\nBased on saved screen text, not a live view. OCR may contain errors."
+    }
+  ],
+  "regression": {
+    "passed": 883,
+    "skipped": 6,
+    "seconds": 224.23
+  },
+  "focused_passed": 103,
+  "final_ui_passed": 49,
+  "application_passed": 44,
+  "native_lifecycle_passed": 14,
+  "limitations": [
+    "No independent OS input automation: native pipe unavailable",
+    "No GPU or DWM cost measurement",
+    "Cold local chat remains slow",
+    "Exact reference parity not established"
+  ],
+  "final_motion_and_lifecycle_passed": 23
+}

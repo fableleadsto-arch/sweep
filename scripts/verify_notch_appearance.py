@@ -1,0 +1,193 @@
+"""Verify the native notch using isolated synthetic data and a synthetic desktop.
+
+--compositor covers the display with an owned fixture and captures only the test
+dock rectangle. No personal history is opened or OS input automated. Without the
+flag, outputs are Qt renders, not proof of native blur.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compositor", action="store_true")
+    args = parser.parse_args()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    root = Path(tempfile.mkdtemp(prefix="sweep-notch-check-"))
+    os.environ["SWEEP_DESKTOP_DIR"] = str(root / "desktop")
+    os.environ["SWEEP_CONTROLLER_DIR"] = str(root / "controller")
+    from PySide6.QtCore import QAbstractAnimation, QPoint, QRectF, Qt
+    from PySide6.QtGui import QColor, QLinearGradient, QPainter
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication, QDialog, QWidget
+
+    from sweep.desktop.appearance import _set_window_backdrop
+    from sweep.desktop.dock import DockWindow
+
+    app = QApplication([])
+    app.setQuitOnLastWindowClosed(False)
+    class Background(QWidget):
+        stripes = False
+
+        def paintEvent(self, event):
+            p = QPainter(self)
+            gradient = QLinearGradient(0, 0, self.width(), self.height())
+            gradient.setColorAt(0, QColor("#b1d1df"))
+            gradient.setColorAt(1, QColor("#b89a7f"))
+            p.fillRect(self.rect(), gradient)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor("#698d9d"))
+            p.drawEllipse(QRectF(self.width() / 2 - 330, 30, 400, 400))
+            p.setBrush(QColor("#e7c79e"))
+            p.drawEllipse(QRectF(self.width() / 2 + 10, 150, 320, 320))
+            p.setPen(QColor("#2b4d61"))
+            p.drawText(int(self.width() / 2 - 180), 225, "SYNTHETIC DESKTOP — empty space stays clear")
+            if self.stripes:
+                for x in range(0, self.width(), 10):
+                    p.fillRect(x, 0, 10, 48, QColor("white" if x % 20 == 0 else "black"))
+    background = Background() if args.compositor else None
+    if background:
+        background.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+        background.setGeometry(app.primaryScreen().geometry())
+        background.show()
+    window = DockWindow(root / "desktop")
+    window.settings.setValue("notifications", False)
+    window.pinned = True
+    measurements = {}
+
+    def capture():
+        if background:
+            rect = window.geometry()
+            return window.screen().grabWindow(0, rect.x(), rect.y(), rect.width(), rect.height())
+        pixmap = window.grab()
+        p = QPainter(pixmap)
+        p.drawPixmap(window._bar_rect.topLeft(), window.handle.grab())
+        p.end()
+        return pixmap
+
+    def save(name):
+        app.processEvents()
+        assert capture().save(str(root / f"{name}.png"))
+
+    def settle():
+        QTest.qWait(450)
+        assert window.dock_animation.state() == QAbstractAnimation.State.Stopped
+        assert not window.body_effect.isEnabled()
+
+    def idle(name):
+        start, before = time.monotonic(), sum(os.times()[:2])
+        QTest.qWait(5000)
+        wall, cpu = time.monotonic() - start, sum(os.times()[:2]) - before
+        measurements[name] = {"wall_s": round(wall, 3), "cpu_s": round(cpu, 4),
+                              "machine_cpu_percent": round(100 * cpu / wall / (os.cpu_count() or 1), 3),
+                              "worker_polling": window.timer.isActive(), "mask_timer": window._mask_timer.isActive()}
+        assert not window.timer.isActive() and not window._mask_timer.isActive()
+
+    try:
+        window.show()
+        settle()
+        save("rest")
+        window._peeking = True
+        window._finish_transition()
+        save("hover")
+        window.reveal()
+        settle()
+        save("welcome")
+        if background:
+            uncovered = QPoint(180, 300)
+            assert not window.mask().contains(uncovered)
+            visible = capture().toImage()
+            window.hide()
+            QTest.qWait(120)
+            bare = capture().toImage()
+            scale = visible.devicePixelRatio()
+            point = QPoint(int(uncovered.x() * scale), int(uncovered.y() * scale))
+            a, b = visible.pixelColor(point), bare.pixelColor(point)
+            delta = max(abs(x - y) for x, y in zip(a.getRgb()[:3], b.getRgb()[:3], strict=True))
+            assert delta <= 2, ("The gaps must remain clear", delta)
+            window.show()
+            window.reveal()
+            settle()
+            measurements["clear_gap_max_rgb_difference"] = delta
+            if window.handle._glass_enabled:
+                background.stripes = True
+                background.update()
+                QTest.qWait(200)
+                blurred = capture()
+                assert _set_window_backdrop(int(window.handle.winId()), False)
+                QTest.qWait(200)
+                clear = capture()
+                assert _set_window_backdrop(int(window.handle.winId()), True)
+                def contrast(pixmap):
+                    image, scale = pixmap.toImage(), pixmap.devicePixelRatio()
+                    values = [image.pixelColor(int(x * scale), int(43 * scale)).lightness() for x in range(50, 250)]
+                    return sum(abs(a - b) for a, b in zip(values[:-10], values[10:], strict=True)) / (len(values) - 10)
+                before, after = contrast(clear), contrast(blurred)
+                assert before > 20 and after < before * .5, (before, after)
+                measurements["notch_acrylic"] = {"clear_stripe_contrast": round(before, 2), "blurred_stripe_contrast": round(after, 2)}
+                background.stripes = False
+                background.update()
+                QTest.qWait(200)
+        for role, text in [("assistant", "hey! how’s it going?"), ("user", "hello"),
+                           ("assistant", "hey, what’s up?"), ("user", "hi")]:
+            window.chat_store.append(window.thread_id, {"role": role, "text": text})
+        window.refresh_chat()
+        QTest.qWait(100)
+        save("conversation")
+        idle("expanded")
+        window.collapse()
+        QTest.qWait(80)
+        save("folding-80ms")
+        QTest.qWait(80)
+        save("folding-160ms")
+        settle()
+        save("folded")
+        idle("collapsed")
+        window.reveal()
+        settle()
+        window.transcript.render([{"role": "assistant", "state": "running", "state_label": "Reading",
+                                   "task_title": "Reading your document", "text": "Extracting text from the synthetic invoice."}])
+        QTest.qWait(80)
+        save("task")
+        window.transcript.render([{"role": "assistant", "text": "A longer answer with several ideas. " * 100}])
+        QTest.qWait(80)
+        assert window.transcript.verticalScrollBar().maximum() > 0
+        assert window.transcript.horizontalScrollBar().maximum() == 0
+        save("long-reply")
+        original_exec = QDialog.exec
+        def inspect(dialog):
+            dialog.show()
+            QTest.qWait(100)
+            name = "history" if "conversations" in dialog.windowTitle() else "settings"
+            dialog.grab().save(str(root / f"{name}.png"))
+            dialog.reject()
+            return QDialog.DialogCode.Rejected
+        QDialog.exec = inspect
+        try:
+            window.show_history()
+            window.show_settings()
+        finally:
+            QDialog.exec = original_exec
+        measurements.update({"passed": True, "qt_renders_only": not args.compositor,
+                             "native_backdrop_accepted": window.handle._glass_enabled,
+                             "system_visual_preferences": window._visual_preferences, "workspace": str(root)})
+        (root / "summary.json").write_text(json.dumps(measurements, indent=2), encoding="utf-8")
+        print(json.dumps(measurements), flush=True)
+    finally:
+        window.shutdown()
+        window.hide()
+        if background:
+            background.close()
+        window.deleteLater()
+        app.processEvents()
+
+
+if __name__ == "__main__":
+    main()

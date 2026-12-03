@@ -232,3 +232,30 @@ def test_native_launch_acceptance_visibility_failure_and_handle_cleanup(
         kernel.CloseHandle.assert_called_once_with(handle)
     else:
         kernel.CloseHandle.assert_not_called()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows ShellExecuteEx")
+@pytest.mark.parametrize("visible_at", [2.0, None])
+def test_cold_native_window_gets_bounded_grace_without_inventing_success(monkeypatch, visible_at):
+    shell, kernel = Mock(), Mock()
+    clock = [0.0]
+
+    def launch(pointer):
+        pointer._obj.hProcess = 55
+        return True
+
+    def running(_handle, pointer):
+        pointer._obj.value = 259
+        return True
+
+    shell.ShellExecuteExW.side_effect = launch
+    kernel.GetProcessId.return_value = 123
+    kernel.GetExitCodeProcess.side_effect = running
+    monkeypatch.setattr(applications.ctypes, "WinDLL", lambda name, **kw: shell if name == "shell32" else kernel)
+    monkeypatch.setattr(applications.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(applications.time, "sleep", lambda delay: clock.__setitem__(0, clock[0] + delay))
+    monkeypatch.setattr(applications, "_visible_window", lambda pid: visible_at is not None and clock[0] >= visible_at)
+    receipt = applications.launch_windows("C:/Installed/Acme.exe")
+    assert receipt.accepted and receipt.window_visible is (visible_at is not None)
+    assert 2 <= clock[0] <= 3.1
+    kernel.CloseHandle.assert_called_once_with(55)

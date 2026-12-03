@@ -452,7 +452,10 @@ def test_inspect_locally_keeps_image_request_in_metadata_mode(dock, monkeypatch,
 
 
 @pytest.mark.parametrize("capability", ["conversation", "context.answer"])
-def test_chat_answers_have_copy_and_sources_without_task_controls(dock, capability):
+def test_chat_answers_have_copy_and_sources_without_task_controls(dock, capability, monkeypatch):
+    from types import SimpleNamespace
+    copied = []
+    monkeypatch.setattr(QApplication, "clipboard", lambda: SimpleNamespace(setText=copied.append))
     app, window = dock
     task = window.task_store.create(capability, "Can we talk this through?")
     result = {"message": "Of course. " + "Let’s explore it. " * 100}
@@ -461,7 +464,10 @@ def test_chat_answers_have_copy_and_sources_without_task_controls(dock, capabili
     window.transcript.render([value])
     card = window.transcript.layout.itemAt(0).layout().itemAt(0).widget()
     buttons = [button.text() for button in card.findChildren(QPushButton)]
-    assert buttons == ["Copy"]
+    assert buttons == []
+    assert [action.text() for action in card.actions()] == ["Copy response"]
+    card.actions()[0].trigger()
+    assert copied == [result["message"]]
     assert not window.transcript.findChildren(QLabel, "taskState")
     result["context_sources"] = [{"task_id": "source", "excerpt": "Saved evidence"}]
     result["proposal"] = {"capability": "computer.command", "text": "open calculator"}
@@ -522,6 +528,7 @@ def test_wrapped_composer_grows_and_attachment_controls_fit_narrow_dock(dock, tm
 def test_chat_bubbles_resize_and_remain_readable_at_narrow_width(dock):
     app, window = dock
     window.reveal()
+    window.resize(560, 500)
     text = "Today was rough, can we just talk about it for a while?"
     window.transcript.render([{"role": "user", "text": text},
                               {"role": "assistant", "kind": "conversation", "text": "Of course. What happened?"}])

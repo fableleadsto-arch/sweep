@@ -115,11 +115,12 @@ def _visible_window(process_id: int) -> bool:
     return found
 
 
-def launch_windows(target: str, *, verify_seconds: float = 1.5) -> LaunchReceipt:
+def launch_windows(target: str, *, verify_seconds: float = 3.0) -> LaunchReceipt:
     """Use ShellExecuteEx without parameters and observe its process when available.
 
     Store apps and single-instance apps may hand off to another process. In that
     case the receipt says accepted, not that an unobserved window was opened.
+    The short bounded grace also covers cold native-window/font initialization.
     """
     if os.name != "nt" or not target or any(ord(char) < 32 for char in target):
         return LaunchReceipt(False, error="Invalid native application target.")

@@ -31,13 +31,13 @@ QWidget { font-family: 'Segoe UI'; font-size: 13px; color: #f4f4f6; }
 QFrame#dock { background: transparent; border: none; }
 QFrame#handle { background: transparent; border: none; }
 QFrame#handle QLabel { background: transparent; }
-QFrame#handle QPushButton { background: transparent; border: 1px solid transparent; padding: 4px; border-radius: 7px; }
+QFrame#handle QPushButton { background: transparent; border: 1px solid transparent; padding: 2px; border-radius: 7px; }
 QFrame#handle QPushButton:hover { background: rgba(255,255,255,18); }
 QFrame#handle QPushButton:checked { background: rgba(255,255,255,28); border-color: rgba(255,255,255,25); }
 QFrame#composer { background: rgba(45,46,53,190); border: 1px solid rgba(255,255,255,65); border-radius: 19px; }
 QPushButton#dockBrand { text-align: left; font-size: 13px; font-weight: 600; }
 QLabel#composerHint { color: #c0c1c7; font-size: 10px; }
-QPushButton#sendButton { background: #f4f4f7; border: 1px solid #ffffff; border-radius: 14px; padding: 4px; }
+QPushButton#sendButton { background: #f4f4f7; border: 1px solid #ffffff; border-radius: 13px; padding: 4px; }
 QPushButton#sendButton:hover { background: white; }
 QPushButton#sendButton:pressed { background: #d4d4dc; }
 QPushButton#sendButton:disabled { background: rgba(255,255,255,45); border-color: transparent; }
@@ -45,7 +45,7 @@ QFrame#recoverySource { background: #25272e; border: 1px solid #454750; border-r
 QScrollArea#recoveryScroll, QWidget#recoveryBody, QScrollArea#settingsScroll, QWidget#settingsBody { background: transparent; border: none; }
 QLabel#conversationTitle { font-size: 13px; font-weight: 600; color: #e7e7eb; }
 QLabel#conversationDetail { font-size: 11px; color: #b5b7c1; }
-QPlainTextEdit#messageInput { border: none; background: transparent; padding: 5px; font-size: 14px; selection-background-color: #52596e; }
+QPlainTextEdit#messageInput { border: none; background: transparent; padding: 2px 3px; font-size: 13px; selection-background-color: #52596e; }
 QPushButton { background: #30323a; border: 1px solid #4c4e58; border-radius: 8px; padding: 7px 10px; }
 QPushButton:hover { background: #40424b; border-color: #747681; }
 QPushButton:pressed { background: #24262e; }
@@ -55,6 +55,9 @@ QPushButton#iconButton { background: transparent; border: 1px solid transparent;
 QPushButton#iconButton:hover { background: rgba(255,255,255,20); }
 QPushButton#iconButton:focus { border-color: #c7cbd8; }
 QPushButton#iconButton:checked { background: rgba(255,255,255,30); }
+QPushButton::menu-indicator { image: none; width: 0; }
+QPushButton#owlButton { background: transparent; border: 1px solid transparent; padding: 0; border-radius: 8px; }
+QPushButton#owlButton:focus { border-color: #e9c79f; }
 QPushButton#primary { background: #f2f2f5; color: #1d1f25; border: 1px solid #ffffff; border-radius: 10px; font-weight: 600; }
 QPushButton#primary:hover { background: #ffffff; }
 QPushButton#primary:pressed { background: #c9cbd2; }
@@ -77,11 +80,12 @@ QMenu::item { padding: 7px 20px; border-radius: 4px; }
 QMenu::item:selected { background: #484c59; }
 QMenu::separator { height: 1px; background: #4b4d57; margin: 4px 8px; }
 QScrollArea#transcript, QWidget#chatContent { background: transparent; border: none; }
-QLabel#messageText { font-size: 14px; color: #f0f0f4; }
+QLabel#messageText { font-size: 13px; color: #f0f0f4; background: transparent; }
 QLabel#messageRole, QLabel#eyebrow { color: #b5b7c1; font-size: 10px; font-weight: 600; }
-QFrame#userMessage { background: rgba(255,255,255,32); border: 1px solid rgba(255,255,255,44); border-radius: 14px; }
-QFrame#assistantMessage { background: rgba(30,32,38,165); border: 1px solid rgba(255,255,255,40); border-radius: 14px; }
-QFrame#assistantMessage[conversation="true"] { background: transparent; border: none; }
+QFrame#userMessage { background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #f7954b,stop:1 #eb7a30); border: 1px solid rgba(255,212,166,95); border-radius: 17px; border-bottom-right-radius: 5px; }
+QFrame#userMessage QLabel#messageText { color: #23160e; }
+QFrame#assistantMessage { background: rgba(22,23,27,220); border: 1px solid rgba(255,255,255,52); border-radius: 17px; }
+QFrame#assistantMessage[conversation="true"] { background: rgba(46,47,52,172); border: 1px solid rgba(255,255,255,115); border-bottom-left-radius: 5px; }
 QFrame#sourceCard, QFrame#artifactCard { background: #2a2c34; border: 1px solid #4a4d58; border-radius: 9px; }
 QLabel#taskTitle { font-size: 15px; font-weight: 600; }
 QLabel#taskState { color: #c5c8d5; font-size: 11px; padding-left: 9px; }
@@ -90,7 +94,7 @@ QLabel#attachmentCaption { color: #c3c6d0; font-size: 11px; }
 QLabel#sourceSnippet { color: #c3c6d0; font-size: 12px; }
 QLabel#welcomeTitle { font-size: 23px; font-weight: 500; color: #f6f6f8; }
 QLabel#welcomeDescription { font-size: 13px; color: #b5b7c1; }
-QPushButton#suggestion { background: rgba(255,255,255,16); border: 1px solid rgba(255,255,255,36); border-radius: 14px; padding: 6px 11px; font-size: 11px; color: #f0f0f5; }
+QPushButton#suggestion { background: rgba(48,49,53,195); border: 1px solid rgba(255,255,255,65); border-radius: 13px; padding: 4px 10px; font-size: 11px; color: #e1e1e5; }
 QPushButton#suggestion:hover { background: #383b44; border-color: #777b89; color: #ffffff; }
 QPushButton#cardAction { background: transparent; color: #c9d0eb; border: 1px solid transparent; padding: 5px 3px; font-size: 11px; }
 QPushButton#cardAction:hover { background: #3a3e49; }
@@ -198,7 +202,13 @@ def system_visual_preferences() -> dict[str, bool]:
 
 def dock_style(preferences: dict[str, bool] | None = None) -> str:
     prefs = system_visual_preferences() if preferences is None else preferences
-    return _HIGH_CONTRAST_STYLE if prefs.get("high_contrast", False) else DOCK_STYLE
+    if prefs.get("high_contrast", False):
+        return _HIGH_CONTRAST_STYLE
+    solid = """
+QFrame#assistantMessage, QFrame#assistantMessage[conversation="true"] { background: #2e2f34; }
+QPushButton#suggestion { background: #303135; }
+""" if prefs.get("reduce_transparency", False) else ""
+    return DOCK_STYLE + solid
 
 
 def _set_window_backdrop(handle: int, enabled: bool) -> bool:
@@ -299,21 +309,21 @@ class GlassSurface(QFrame):
             painter.drawPath(shape)
             return
         transparent = self._glass_enabled and not self._preferences.get("reduce_transparency", False)
-        alpha = 108 if transparent else 255
+        alpha = 140 if transparent else 255
         material = QLinearGradient(rect.topLeft(), rect.bottomRight())
-        material.setColorAt(0.0, QColor(45, 44, 50, alpha))
-        material.setColorAt(0.3, QColor(30, 29, 36, min(255, alpha + 16)))
-        material.setColorAt(1.0, QColor(28, 27, 34, min(255, alpha + 26)))
+        material.setColorAt(0.0, QColor(12, 12, 15, alpha))
+        material.setColorAt(0.3, QColor(8, 8, 11, min(255, alpha + 16)))
+        material.setColorAt(1.0, QColor(8, 8, 11, min(255, alpha + 26)))
         painter.fillPath(shape, material)
         sheen = QLinearGradient(rect.topLeft(), QPointF(rect.left(), min(rect.bottom(), 140.0)))
-        sheen.setColorAt(0.0, QColor(255, 255, 255, 24))
+        sheen.setColorAt(0.0, QColor(255, 255, 255, 9))
         sheen.setColorAt(1.0, QColor(255, 255, 255, 0))
         painter.fillPath(shape, sheen)
         rim = QLinearGradient(rect.topLeft(), rect.bottomRight())
-        rim.setColorAt(0.0, QColor(255, 255, 255, 160))
+        rim.setColorAt(0.0, QColor(255, 255, 255, 70))
         rim.setColorAt(0.35, QColor(255, 255, 255, 45))
         rim.setColorAt(0.70, QColor(255, 255, 255, 28))
-        rim.setColorAt(1.0, QColor(255, 255, 255, 110))
+        rim.setColorAt(1.0, QColor(255, 255, 255, 60))
         # A broad, faint inner reflection plus a sharp edge gives the glass
         # thickness without an offscreen blur effect or an animation timer.
         painter.save()
@@ -323,14 +333,14 @@ class GlassSurface(QFrame):
         reflection.setColorAt(0.40, QColor(255, 255, 255, 2))
         reflection.setColorAt(0.75, QColor(255, 255, 255, 8))
         reflection.setColorAt(1.0, QColor(255, 255, 255, 32))
-        painter.setPen(QPen(reflection, 7.0))
+        painter.setPen(QPen(reflection, 2.0))
         painter.drawPath(shape)
         painter.restore()
         painter.setPen(QPen(rim, 1.0))
         painter.drawPath(shape)
         accent = QLinearGradient(QPointF(rect.width() * 0.25, 0), QPointF(rect.width() * 0.75, 0))
         accent.setColorAt(0.0, QColor(221, 181, 124, 0))
-        accent.setColorAt(0.5, QColor(221, 181, 124, 200 if self._compact else 50))
+        accent.setColorAt(0.5, QColor(221, 181, 124, 30))
         accent.setColorAt(1.0, QColor(221, 181, 124, 0))
         painter.setPen(QPen(accent, 1.0))
         painter.drawLine(QPointF(rect.width() * 0.25, rect.bottom()),
@@ -340,7 +350,7 @@ class GlassSurface(QFrame):
 @lru_cache(maxsize=128)
 def icon(name: str, color: str = "#e5e5e8", size: int = 20) -> QIcon:
     """Draw the small native controls from original paths at common DPI scales."""
-    if name not in {"plus", "history", "settings", "pin", "collapse", "attach", "screen", "send", "stop", "close", "more"}:
+    if name not in {"plus", "history", "settings", "pin", "collapse", "attach", "screen", "send", "stop", "close", "more", "back", "grid", "chat", "expand"}:
         raise ValueError(f"Unknown dock icon: {name}")
     if not isinstance(size, int) or not 8 <= size <= 128:
         raise ValueError("Icon size must be between 8 and 128 pixels")
@@ -356,7 +366,28 @@ def icon(name: str, color: str = "#e5e5e8", size: int = 20) -> QIcon:
         painter.setPen(pen)
         painter.setBrush(Qt.BrushStyle.NoBrush)
         path = QPainterPath()
-        if name == "plus":
+        if name == "grid":
+            for x in (4, 11):
+                for y in (4, 11):
+                    painter.drawRoundedRect(QRectF(x, y, 5, 5), .5, .5)
+        elif name == "chat":
+            path.moveTo(5, 14)
+            path.lineTo(3.5, 17)
+            path.lineTo(8, 15.7)
+            path.cubicTo(19, 18, 19, 3, 10, 3)
+            path.cubicTo(3, 3, 1, 10, 5, 14)
+        elif name == "expand":
+            for x, y, sign in ((15, 4, -1), (4, 15, 1)):
+                path.moveTo(x + 5 * sign, y)
+                path.lineTo(x, y)
+                path.lineTo(x, y - 5 * sign)
+                path.moveTo(x, y)
+                path.lineTo(x + 6 * sign, y - 6 * sign)
+        elif name == "back":
+            path.moveTo(12, 5)
+            path.lineTo(7, 10)
+            path.lineTo(12, 15)
+        elif name == "plus":
             path.moveTo(10, 4.5)
             path.lineTo(10, 15.5)
             path.moveTo(4.5, 10)

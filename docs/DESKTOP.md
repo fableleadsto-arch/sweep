@@ -23,25 +23,30 @@ upgrading or uninstalling.
 
 ## Working in the dock
 
-- Choose **Read screen** or send `read my screen`. After approval, the dock hides
+- Choose **+ → Read my screen** or send `read my screen`. After approval, the dock hides
   briefly while Sweep captures the primary display once and reads visible text
   locally. The screenshot is discarded; recognized text remains in that chat.
   Move the content to the primary display first. Ask `Explain this error` or a
   question about that text to use the saved observation; send `read my screen`
   again for a fresh capture. This is OCR, not continuous monitoring or a general
   visual clicking agent. Windows needs an installed OCR language.
-- Hover over the top bar or click it to expand the chat. **Pin** keeps it expanded;
-  **Esc** or the upward chevron folds it away. Drag the bar to move it and use the
-  bottom-right grip to resize the expanded chat.
-- The compact bar opens into a translucent glass chat panel with a reflective
-  rim and native Windows backdrop blur. **Reduce transparency** in Settings uses
+- Sweep rests in a 44×30 owl notch. Hover reveals a small strip of controls;
+  click the owl/chat icon or press **Ctrl+Alt+Space** to open the input bar.
+  The grid menu contains **History**, **Settings**, **New chat** and **Keep chat
+  expanded**. **Esc** or the back chevron folds messages upward into the notch.
+  Drag an empty part of the bar to move it; the diagonal arrows switch between
+  compact and roomy conversations.
+- The input stays at the top. Assistant bubbles have a translucent outlined
+  surface; your messages are orange. Empty space between bubbles remains clear
+  and outside Sweep's mouse-hit region. Native Windows backdrop blur is confined
+  to the small input bar. **Reduce transparency** in Settings uses
   a solid background; Windows accessibility preferences take precedence. On
   unsupported systems, the solid fallback keeps controls readable. **Reduce
   motion** removes expand/fold animation. Motion stops after each transition,
   and worker polling stops when there is no active task.
 - Type a message and press **Enter** to send; **Shift+Enter** inserts a new line.
-  The composer grows for multiline messages. The conversation title and waiting
-  count sit above the chat; the **square Stop control** appears while a task is active. Secondary
+  The composer grows for multiline messages. The current conversation title is
+  available on the input's tooltip; the **square Stop control** appears while a task is active. Secondary
   result actions are available under **More**.
   Chat, desktop actions, search, scraping and research share this one input.
   Ordinary conversation runs locally and streams as a plain chat bubble. It does
@@ -52,7 +57,7 @@ upgrading or uninstalling.
   `search Python documentation`, `research Python packaging`, or
   `scrape https://example.com`. Named sites resolve to actual URLs; if a requested
   browser is unavailable, Sweep reports that instead of silently using another.
-- Choose the **paperclip** (Attach files), press **Ctrl+O**, or drop a local file. Send an image with a
+- Choose **+ → Attach files**, press **Ctrl+O**, or drop a local file. Send an image with a
   question about its text, objects or location clues. Use `inspect locally` or
   `metadata only` for metadata and local OCR without a visual-model request.
   Documents and datasets receive readable previews, profiles and output-file

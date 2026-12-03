@@ -67,7 +67,7 @@ def finish(app, window):
 def test_dock_expands_and_collapses_at_screen_top(dock):
     app, window = dock
     window.settings.setValue("reduce_motion", True)
-    assert window.size().width() == 260 and window.height() == 32
+    assert window.size().width() == 44 and window.height() == 30
     assert not window.body.isVisible()
     window.reveal()
     app.processEvents()
@@ -75,7 +75,7 @@ def test_dock_expands_and_collapses_at_screen_top(dock):
     assert window.height() >= 360
     assert 0 <= window.y() - window.screen().availableGeometry().y() <= 12
     window.collapse()
-    assert window.height() == 32 and not window.expanded
+    assert window.height() == 30 and not window.expanded
 
 
 def test_chat_sends_real_calculation_and_restores_thread(dock):

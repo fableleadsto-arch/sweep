@@ -5,6 +5,14 @@ before every new task, then [DEVELOPMENT_STATE.md](DEVELOPMENT_STATE.md). This i
 the current execution order; the original companion backlog remains supported.
 Statuses use the master directive's vocabulary. Targets are not achievements.
 
+**2026-12-03 supplied visual references:** replace the enclosing panel with a
+tiny owl notch, 136×30 hover strip, 380×48 input bar and floating chat bubbles.
+The input stays above the messages; folding moves them upward. Preserve chat,
+tasks, settings/history and accessibility. An owned native notch window confines
+Windows acrylic to the input surface; the transparent message window has a
+surface-only hit region. The Dec2 installer was withheld. Source, package and
+installed checks must pass for the new structure before resuming the backlog.
+
 **2026-12-02 explicit priority change:** inspect Goldfish's actual companion dock
 and use its glass treatment, layout and motion as the native UI reference. This
 work is in progress ahead of Tor/source tracing and enterprise increments. Retain

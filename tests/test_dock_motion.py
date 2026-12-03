@@ -2,9 +2,9 @@
 import pytest
 
 pytest.importorskip("PySide6")
-from PySide6.QtCore import QAbstractAnimation, QCoreApplication, QEvent, Qt
+from PySide6.QtCore import QAbstractAnimation, QCoreApplication, QEvent, QPoint, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QPushButton
+from PySide6.QtWidgets import QApplication, QPushButton, QWidget
 
 from sweep.desktop.dock import DockWindow
 
@@ -38,21 +38,24 @@ def settle(app, window):
 def test_dock_grows_from_top_edge_and_fold_returns_to_small_bar(dock):
     app, window = dock
     area = window.screen().availableGeometry()
-    assert window.width() == 260 and window.height() == 32
+    assert window.width() == 44 and window.height() == 30
     sizes = []
     window.geometry_animation.valueChanged.connect(lambda rect: sizes.append(rect.height()))
     window.reveal()
     settle(app, window)
-    assert any(32 < height < 460 for height in sizes)
+    assert any(30 < height < 480 for height in sizes)
     assert window.y() == area.top()
     assert abs(window.geometry().center().x() - area.center().x()) <= 1
-    assert window.width() == 560 and window.height() == 460
+    assert window.width() == 380 and window.height() == 480
+    assert window.handle.height() == 48
+    assert window.prompt.mapToGlobal(QPoint()).y() < window.body.mapToGlobal(QPoint()).y()
     assert window.prompt.hasFocus()
     QTest.keyClick(window.prompt, Qt.Key.Key_Escape)
     settle(app, window)
     assert not window.expanded and not window.body.isVisible()
     assert not window.header_actions.isVisible()
-    assert window.width() == 260 and window.height() == 32
+    assert window.width() == 44 and window.height() == 30
+    assert window.handle.size() == window.size()
     assert not window.timer.isActive()
 
 
@@ -65,7 +68,7 @@ def test_reversing_motion_preserves_target_size_and_draft(dock):
     QTest.qWait(45)
     window.reveal()
     settle(app, window)
-    assert window.width() == 560 and window.height() == 460
+    assert window.width() == 380 and window.height() == 480
     assert window.prompt.toPlainText().startswith("Keep this draft")
     window.resize(470, 520)
     window.collapse()
@@ -79,17 +82,19 @@ def test_reduced_motion_and_keyboard_controls_work_without_animation(dock):
     app, window = dock
     window.settings.setValue("reduce_motion", True)
     window.reveal()
-    assert window.height() == 460
+    assert window.height() == 480
     assert window.dock_animation.state() == QAbstractAnimation.State.Stopped
     assert not window.body_effect.isEnabled()
     buttons = {button.accessibleName(): button for button in window.findChildren(QPushButton)}
-    assert {"New chat", "Conversation history", "Settings", "Read screen", "Send message"} <= buttons.keys()
+    assert {"Sweep options", "Conversation history", "Change conversation size", "Send message"} <= buttons.keys()
+    options = {action.text(): action for action in window.options_button.menu().actions()}
+    assert {"New chat", "Conversation history", "Settings", "Keep chat expanded"} <= options.keys()
     window.attachments = ["synthetic-selected-file"]
-    QTest.mouseClick(buttons["Read screen"], Qt.MouseButton.LeftButton)
+    next(action for action in window.add_button.menu().actions() if action.text() == "Read my screen").trigger()
     assert window.prompt.toPlainText() == "Read my screen"
     assert window.attachments == [] and window.process is None
     window.collapse()
-    assert window.height() == 32
+    assert window.height() == 30
 
 
 def test_hover_and_pin_do_not_steal_focus_or_discard_input(dock, monkeypatch):
@@ -103,6 +108,8 @@ def test_hover_and_pin_do_not_steal_focus_or_discard_input(dock, monkeypatch):
     window.pinned = False
     monkeypatch.setattr(window, "underMouse", lambda: False)
     monkeypatch.setattr(window, "isActiveWindow", lambda: False)
+    monkeypatch.setattr(window.handle, "isActiveWindow", lambda: False)
+    monkeypatch.setattr(window.handle, "underMouse", lambda: False)
     window.auto_collapse()
     assert not window.expanded
     window.reveal()
@@ -115,6 +122,51 @@ def test_pending_hover_is_cancelled_by_explicit_fold(dock):
     window.collapse()
     settle(app, window)
     assert not window.expanded and not window.hover_timer.isActive()
+
+
+def test_hover_reveals_only_small_controls_without_focus(dock, monkeypatch):
+    app, window = dock
+    monkeypatch.setattr(window, "underMouse", lambda: True)
+    window._hover_expand()
+    settle(app, window)
+    assert window.width() == 136 and window.height() == 30
+    assert not window.expanded and not window.prompt.isVisible()
+    assert window.peek_actions.isVisible() and not window.body.isVisible()
+
+
+def test_floating_bubbles_leave_empty_desktop_outside_native_hit_region(dock):
+    app, window = dock
+    window.reveal()
+    settle(app, window)
+    window.transcript.render([{"role": "assistant", "text": "Hey, how are you?"},
+                              {"role": "user", "text": "hello"}])
+    QTest.qWait(80)
+    cards = [window.transcript.findChild(QWidget, name) for name in ("assistantMessage", "userMessage")]
+    for card in cards:
+        assert window.mask().contains(card.mapTo(window, card.rect().center()))
+    assert not window.mask().contains(QPoint(180, 300))
+    assert not window.mask().contains(cards[0].mapTo(window, QPoint(300, 18)))
+    assert window.handle.isWindow()  # Only this tiny surface receives acrylic.
+    window.hide()
+    assert not window.handle.isVisible()
+    window.show()
+    assert window.handle.isVisible()
+
+
+def test_fold_moves_messages_upward_without_reflow(dock):
+    app, window = dock
+    window.reveal()
+    settle(app, window)
+    window.transcript.render([{"role": "assistant", "text": "A reply that stays the same width as it folds away."}])
+    QTest.qWait(50)
+    card = window.transcript.findChild(QWidget, "assistantMessage")
+    before_y, before_width = window.body.y(), card.width()
+    window.collapse()
+    window.dock_animation.setCurrentTime(100)
+    assert window.body.y() < before_y
+    assert card.width() == before_width
+    assert 0 < window.body_effect.opacity() < 1
+    settle(app, window)
 
 
 def test_persisted_pin_does_not_call_uninitialized_timers(tmp_path):

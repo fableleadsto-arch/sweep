@@ -1,6 +1,6 @@
 # Sweep continuation state
 
-Updated: 2026-12-02. Read this file when the user says **continue**. Keep one
+Updated: 2026-12-03. Read this file when the user says **continue**. Keep one
 current backlog here; update evidence and the next action after each milestone.
 The full original requirement mapping remains in `PRODUCT_REQUIREMENTS.md`.
 
@@ -18,6 +18,13 @@ commit and push them, then validate and replace the installer. Do not equate a
 registered tool, UI control, or passing mock test with an operational feature.
 
 ## Latest direction and order
+
+Dec3 user screenshots clarify the current UI gate: a 44×30 owl-only notch,
+small hover controls, a slim input bar at the top, and separate floating messages.
+Assistant bubbles are translucent with a light outline; user bubbles are orange.
+Collapse pulls messages upward into the notch. The Dec2 enclosing panel is
+superseded; its `01acf09b0` installer was built but deliberately not installed.
+Finish this UI and verify it before returning to any other backlog.
 
 Dec2 user priority: make the native dock's appearance and motion closely follow
 the Goldfish companion, with glossy glass surfaces, polished transitions and a
@@ -75,7 +82,42 @@ pairing, multi-device TLS, expiry/crash recovery and broader tenant isolation st
 missing. Never send confidential business files to untrusted peers. Do not expand
 hosting ahead of the first coherent TradeOps workflow.
 
+## Floating notch source milestone (2026-12-03)
+
+- Replaced the enclosing panel with a 44×30 owl notch, 136×30 hover strip and
+  380×48 default input bar above floating bubbles. The grid menu contains history,
+  settings and pinning; + contains attachments, screen reading and new chat.
+  Original amber/cream vector owl, light outlines, orange user bubbles and
+  finite upward fold motion follow the supplied screenshots. No copied branding.
+- Windows acrylic originally blurred even the masked-out message gaps. Split the
+  small composer into an owned tool window; only it receives acrylic. The clear
+  message overlay's region includes bubbles/actions/scrollbar, leaving desktop
+  gaps outside the native hit region. Both windows hide for approved screen OCR.
+  Reduce motion/transparency and OS high contrast remain supported. Idle worker
+  polling, effects and mask updates stop. No dependencies or models were added.
+- Focused gate: **103 passed**; after final bubble/motion refinements, **49 passed**.
+  Broad desktop/dock/chat regression: **883 passed, six Windows symlink skips**,
+  224.23 s. Application checks: **44 passed**. Ruff and owned-file whitespace checks
+  passed. Native source/package lifecycle checks include opening and folding the
+  actual notch, not just constructing the window.
+- Source real-worker flow passed all 12 checks: chat/slang, explanation, formal
+  mesh reasoning, project recall, calculator, visible Character Map, CSV cleanup
+  and JSON conversion with original preservation, screen OCR and saved-screen
+  follow-up. Cold chat 23.74 s / first text 20.79 s; screen OCR 5.19 s. This UI
+  work does not resolve cold inference latency.
+- First app-launch check failed its visibility assertion: Windows accepted the
+  request but the window was not observed inside 1.5 s. A bounded probe observed
+  the window after 1.669 s. Increased the existing maximum observation grace to
+  3 s without weakening success reporting; rerun verified the real window.
+- Compositor, source and release evidence is recorded in
+  [the notch evaluation](evaluations/notch-dock-2026-12-03.json). Native compositor
+  screenshots use a wholly synthetic desktop; Computer Use's native pipe remains
+  unavailable, so no independent OS mouse/keyboard inspection is claimed.
+  Exact Goldfish timing/visual parity is not established. Packaging is pending.
+
 ## Glass dock source milestone (2026-12-02)
+
+Historical, superseded by the Dec3 floating-notch layout; never installed.
 
 - Reused Python/Qt and existing actions. Native low-tint acrylic now lets the
   desktop show through; a reflective edge, compact composer, small suggestion
@@ -359,12 +401,10 @@ host's native client and the enterprise products are not completed by this relea
 
 ## Next action and release gate
 
-The Nov28 source/package/installed gate is complete. Implement and verify the
-Dec2 Goldfish-inspired native visual/motion milestone next: inspect the reference,
-retain working controls and permissions, check readable narrow/long layouts and
-keyboard use, and keep motion event-driven with reduced-motion support. Measure
-idle work, then repeat packaged/installed checks and personal-data preservation
-before replacing the release. Do not claim exact reference parity without evidence.
+The Dec3 floating-notch source gate is complete; finish packaged/installed checks
+and personal-data preservation before replacing the release. Use the user's five
+screenshots as the layout reference and keep UI refinement ahead of other work.
+Do not claim exact reference parity without evidence.
 Then continue original-source tracing and explicit Tor access (both requested,
 neither completed), and evaluate compact learned chat models against actual
 conversation quality before adopting any checkpoints. Preserve regular public

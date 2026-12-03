@@ -4,9 +4,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
-from pathlib import Path
 import sys
 import time
+from pathlib import Path
 
 
 def instance_server_name(root: Path) -> str:
@@ -135,10 +135,10 @@ def main(argv=None):
         import ctypes
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Sweep.Desktop")
     try:
-        from PySide6.QtWidgets import QApplication
         from PySide6.QtCore import QTimer
+        from PySide6.QtWidgets import QApplication
     except ImportError:
-        raise SystemExit("Desktop dependencies missing. Run python setup_sweep.py --install-only.")
+        raise SystemExit("Desktop dependencies missing. Run python setup_sweep.py --install-only.") from None
     app = QApplication(sys.argv[:1])
     app.setApplicationName("Sweep")
     app.setOrganizationName("Sweep")
@@ -157,9 +157,29 @@ def main(argv=None):
         server.newConnection.connect(lambda: accept_instance_connections(server, window.reveal))
         window.show()
         if args.smoke_test:
-            # The dock normally ignores window close to stay in the tray. Use
-            # its explicit quit lifecycle so the smoke process really exits.
-            QTimer.singleShot(1000, window.quit_app)
+            # Exercise the real frozen shell, including the separately owned
+            # notch. Test callers use an isolated SWEEP_DESKTOP_DIR; no task or
+            # screen capture is started by this explicit diagnostic mode.
+            def smoke_step(step):
+                try:
+                    if step == "open":
+                        window.reveal()
+                    elif step == "fold":
+                        if not (window.handle.isVisible() and window.prompt.isVisible()
+                                and window.body.isVisible() and window.handle.y() == window.y()):
+                            raise RuntimeError("Native notch did not open correctly.")
+                        window.collapse()
+                    else:
+                        if (window.body.isVisible() or window.width() != 44 or window.height() != 30
+                                or not window.handle.isVisible() or window.handle.size() != window.size()):
+                            raise RuntimeError("Native notch did not fold correctly.")
+                        window.quit_app()
+                except Exception as exc:
+                    report_startup_error(root, str(exc), quiet=True)
+                    app.exit(1)
+            QTimer.singleShot(100, window, lambda: smoke_step("open"))
+            QTimer.singleShot(650, window, lambda: smoke_step("fold"))
+            QTimer.singleShot(1100, window, lambda: smoke_step("finish"))
         return app.exec()
     finally:
         try:

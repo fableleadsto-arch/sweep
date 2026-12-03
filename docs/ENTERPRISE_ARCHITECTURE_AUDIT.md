@@ -195,6 +195,8 @@ data, performance and deployment gates have measured evidence.
 
 ## Native glass material decision (2026-12-02)
 
+Historical large-panel implementation, superseded by the Dec3 structure below.
+
 Reference: Goldfish’s public [aquarium dock demonstration](https://goldfish.sh/)
 and [chat interaction guide](https://docs.goldfish.sh/guides/chat/) were inspected.
 The installed reference could not be independently inspected because the Computer
@@ -232,3 +234,42 @@ reproduces the isolated test; its capture is test-only. Five-second idle samples
 reported 0.052% expanded and 0.026% collapsed total-machine CPU for the Sweep
 process; DWM/GPU work is not included. Packaged validation is tracked in the
 continuation state.
+
+## Floating notch decision (2026-12-03)
+
+The user's five screenshots are the visual acceptance reference: minimal resting
+notch, small hover strip, input above the conversation, independently floating
+outlined assistant/orange user bubbles, and upward collapse motion. Rechecked
+Goldfish's [chat guide](https://docs.goldfish.sh/guides/chat/), public homepage and
+[tutorial index](https://docs.goldfish.sh/guides/video-tutorials/). Exact native
+animation timings were not independently measured. Sweep retains its original
+owl and vector assets, with a new amber/cream glossy treatment.
+
+Reuse the task engine, transcript and Qt Widgets. `desktop.notch` contains only
+the native shell. It adds one owned tool window for the composer: Windows acrylic
+ignored the original nonrectangular mask and blurred the whole message rectangle.
+The message overlay now has no compositor backdrop, and its native hit region is
+the union of visible message surfaces and scrollbar. The notch follows the overlay
+on move/show/hide, including screen-capture hiding. Empty gaps pass input through;
+selection, links, artifact/recovery controls and scrolling remain available.
+
+Finite open/fold motion translates messages behind the notch without reflowing
+them. Hover reveals controls without focusing the input. Old large-panel sizes
+are left in settings but new notch dimensions use separate keys. No history/data
+migration, dependency, model download or idle rendering loop. Task cards show real
+worker status; no invented reasoning trace or progress percentage. Conversation
+copy is available from the bubble context menu and native text selection.
+
+Initial source gate: 103 focused tests passed. Native compositor gap comparison
+had RGB difference 0 from the uncovered synthetic desktop. Notch stripe contrast
+fell from 98.34 to 0.59 with acrylic. Five-second samples measured 0.026% expanded
+and 0.078% collapsed total-machine CPU; no worker/mask timer remained active.
+These exclude DWM/GPU cost. `scripts/verify_notch_appearance.py --compositor`
+reproduces the new check; Dec2's script/evidence belongs to its historical revision.
+Broad regression and release validation are tracked in DEVELOPMENT_STATE.md.
+
+The live launch gate also exposed the existing 1.5-second observation timeout:
+Character Map's actual window appeared after 1.669 seconds in a bounded probe.
+The default now uses the existing three-second maximum. Unobserved launches
+still report only acceptance. Native-launch contract checks passed (44 tests),
+and the complete real companion flow subsequently passed all 12 checks.
