@@ -8,7 +8,7 @@ def request_core(text: str) -> str:
     """Remove conversational wrappers without rewriting URLs, paths or note bodies."""
     value = text.strip()
     prefix = re.compile(
-        r"^(?:(?:hey|hi|hello|yo|okay|ok|sweep|please|pls|plz)[,!]?\s+"
+        r"^(?:(?:hey|hi|hello|yo|okay|ok|sweep|please|pls|plz|umm?|uh)[,!]?\s+"
         r"|(?:can|could|would|will)\s+(?:you|u|ya)\s+"
         r"|(?:couldya|wouldya)\s+|(?:i\s+(?:want|need)\s+(?:you|u)\s+to)\s+"
         r"|i\s+(?:want\s+to|would\s+like\s+to|wanna)\s+)", re.I,
@@ -30,6 +30,23 @@ def command_core(text: str) -> str:
     # Expand only an explicit destination, never the user's general prose.
     return re.sub(r"^((?:open|launch|start|visit|go to|bring up)\s+)yt(?=\s+(?:in|on|using|with)\b|$)",
                   r"\1youtube", value, flags=re.I)
+
+
+def conversational_task(task: dict) -> bool:
+    """Presentation category, independent of the audited worker/storage record.
+
+    Arithmetic and clock answers are deterministic replies, not desktop actions.
+    Never classify an app/file/web command from its resulting display text.
+    """
+    if task.get("capability") in {"conversation", "context.answer"}:
+        return True
+    if task.get("capability") != "computer.command":
+        return False
+    from sweep.parser import parse
+    core = command_core(str(task.get("text", "")))
+    command = parse(core)
+    return bool(command and command.intent in {"calc", "time", "date"}
+                and explicit_command(core, command))
 
 
 def explicit_command(core: str, command) -> bool:

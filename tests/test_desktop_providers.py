@@ -328,7 +328,7 @@ def test_local_chat_preserves_conversation_roles_and_finishes_with_or_without_pr
         assert payload["options"]["num_thread"] == (2 if profile == "efficient" else 4)
         assert payload["options"]["num_batch"] == (128 if profile == "efficient" else 256)
         assert payload["keep_alive"] == ("30s" if profile == "efficient" else "2m")
-        assert payload["options"].get("num_gpu") == (0 if profile == "efficient" else None)
+        assert payload["options"]["num_gpu"] == 0
         assert payload["options"]["num_ctx"] == 4096
         assert payload["options"]["num_predict"] == 600
         body = json.dumps({"message": {"content": '{"message":"Your project is Lumen."}'},

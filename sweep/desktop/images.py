@@ -234,11 +234,13 @@ def _vision_request(provider: str, model: str, api_key: str | None,
                     base_url: str | None, prompt: str, encoded: str) -> tuple[str, dict, dict]:
     headers = {"Accept-Encoding": "identity"}
     if provider == "ollama":
+        from .local_stream import resource_limits
         return _endpoint(base_url or ""), {
             "model": model, "stream": False, "think": False, "keep_alive": "1m", "messages": [
                 {"role": "system", "content": _VISION_SYSTEM},
                 {"role": "user", "content": prompt[:12_000], "images": [encoded]},
-            ], "options": {"temperature": 0.2, "num_predict": 600},
+            ], "options": {"temperature": 0.2, "num_predict": 600,
+                           **resource_limits("efficient")["options"]},
         }, headers
     raise ValueError("Cloud image analysis is disabled. Processing stays on this computer.")
 
@@ -283,6 +285,7 @@ async def analyze_image(
             "Choose an installed image-capable model in advanced settings. The image stays on this computer."}
     else:
         import httpx
+
         from .providers import require_local_model
 
         try:

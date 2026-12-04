@@ -23,16 +23,15 @@ def resource_limits(profile: str = "balanced") -> dict:
     """Explicit per-request budgets, not OS CPU/memory utilization guarantees.
 
     Preserve the conversation window and answer length in both modes. Reducing
-    threads/batches leaves more headroom for other apps; Quiet also disables GPU
-    offload and releases the model sooner, at the cost of slower/cold replies.
+    threads/batches leaves more headroom for other apps. Both modes are CPU-only;
+    Quiet releases the model sooner, at the cost of slower/cold replies.
     """
     if profile not in RESOURCE_PROFILES:
         raise ValueError("Choose Balanced or Quiet for local resource usage.")
     available = (getattr(os, "process_cpu_count", os.cpu_count)() or 1)
     threads = max(1, min(2 if profile == "efficient" else 4, available - 1))
-    options = {"num_thread": threads, "num_batch": 128 if profile == "efficient" else 256}
-    if profile == "efficient":
-        options["num_gpu"] = 0
+    options = {"num_thread": threads, "num_batch": 128 if profile == "efficient" else 256,
+               "num_gpu": 0}
     return {"keep_alive": "30s" if profile == "efficient" else CHAT_KEEP_ALIVE,
             "options": options}
 

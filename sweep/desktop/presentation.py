@@ -6,17 +6,16 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from PySide6.QtCore import Qt, QTimer, QUrl, Signal
+from PySide6.QtCore import QAbstractAnimation, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QImageReader, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
+    QGraphicsOpacityEffect,
     QHBoxLayout,
     QHeaderView,
     QLabel,
-    QMenu,
     QProgressBar,
-    QPushButton,
     QScrollArea,
     QSizePolicy,
     QTableWidget,
@@ -24,6 +23,11 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
+from .appearance import GlassCard
+from .motion import MotionButton as QPushButton
+from .motion import MotionMenu as QMenu
+from .motion import Tween, reduced
 
 
 def granted_thumbnail(path: str, grants: list[str], width: int = 480, height: int = 260) -> QPixmap | None:
@@ -105,7 +109,7 @@ class ChatTranscript(QScrollArea):
         self.content = QWidget()
         self.content.setObjectName("chatContent")
         self.layout = QVBoxLayout(self.content)
-        self.layout.setContentsMargins(10, 2, 10, 12)
+        self.layout.setContentsMargins(10, 0, 10, 12)
         self.layout.setSpacing(12)
         self.setWidget(self.content)
         self.content.setAutoFillBackground(False)
@@ -258,7 +262,7 @@ class ChatTranscript(QScrollArea):
         row.setContentsMargins(0, 0, 0, 0)
         if user:
             row.addStretch(1)
-        card = QFrame()
+        card = GlassCard()
         card.setObjectName("userMessage" if user else "assistantMessage")
         conversation = not any(message.get(key) for key in (
             "state_label", "task_title", "columns", "rows", "artifacts", "sources"
@@ -383,9 +387,7 @@ class ChatTranscript(QScrollArea):
                 buttons.addWidget(copy)
             body.addLayout(buttons)
         row.addWidget(card, 0)
-        if user:
-            row.addSpacing(2)
-        else:
+        if not user:
             row.addStretch(1)
         self.layout.addLayout(row)
         return text_label
@@ -412,6 +414,7 @@ class ChatTranscript(QScrollArea):
             for message in messages if len(message.get("artifacts", [])) > 3
         )
         self._signature = signature
+        old_count = len(self._row_signatures)
         # Streaming usually changes only the last card. Keep the unchanged
         # prefix (including selections, tables and expanded artifacts) alive
         # instead of allocating the whole conversation on every token preview.
@@ -446,8 +449,21 @@ class ChatTranscript(QScrollArea):
         self._plain_text = "\n\n".join(str(message.get("text", "")) for message in messages)
         if not messages:
             self._welcome()
-        for message in messages[prefix:]:
-            self._message_labels.append(self._card(message))
+        for index, message in enumerate(messages[prefix:], start=prefix):
+            text_label = self._card(message)
+            self._message_labels.append(text_label)
+            shell_motion = getattr(self.window(), "dock_animation", None)
+            shell_moving = shell_motion and shell_motion.state() == QAbstractAnimation.State.Running
+            if (not shell_moving and old_count and index >= old_count and text_label is not None
+                    and self.isVisible() and at_bottom and not reduced(self)):
+                card = text_label.parentWidget()
+                effect = QGraphicsOpacityEffect(card)
+                card.setGraphicsEffect(effect)
+                effect.setOpacity(0)
+                arrival = Tween(card, effect.setOpacity, 180, "easeOutCubic")
+                arrival.finished.connect(lambda effect=effect: effect.setEnabled(False))
+                # Qt owns both callback and animation: changing chats cancels it.
+                QTimer.singleShot(0, card, lambda arrival=arrival: arrival.play(0, 1))
         if messages:
             self.layout.addStretch(1)
         self._fit_user_bubbles()

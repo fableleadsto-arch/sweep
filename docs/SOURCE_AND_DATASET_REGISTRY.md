@@ -109,3 +109,26 @@ and permitted uses; size/coverage/geography/quality/update frequency; install
 and transitive dependencies; privacy/security assessment; sample/data hashes;
 measured results and CPU/RAM/storage/cost; acceptance decision and reason.
 Do not replace pending entries with inferred benchmark scores or legal clearance.
+
+## Adopted desktop dependency: PyTweening (2026-12-04)
+
+- Owner/source: Al Sweigart, [official repository](https://github.com/asweigart/pytweening).
+  [PyPI release 1.2.0](https://pypi.org/project/pytweening/1.2.0/) was published
+  February 20, 2024; older, small stable utility, not a frequently released UI
+  framework. Official repository/package pages were reachable on review date.
+- Installed with `python -m pip install --no-deps pytweening==1.2.0`; pinned in
+  Sweep's desktop extra. Runtime Python module is 34,963 bytes, with no runtime
+  dependencies. Source archive is 171.2 kB. No datasets, models or GPU code.
+- Licensing discrepancy: metadata says MIT, but the actual
+  [LICENSE.txt](https://github.com/asweigart/pytweening/blob/master/LICENSE.txt)
+  and installed notice contain BSD-3-Clause terms. Preserve that complete notice
+  in the installer. Both permit commercial redistribution with their conditions;
+  do not replace the delivered notice with the metadata label.
+- Adoption: easing samples are precomputed into 61-keyframe Qt animations. No
+  background service, external requests or native custom-callback pointers. The
+  first custom-callback approach caused a Windows access violation and was
+  removed before release. UI runtime/native lifecycle tests cover the replacement.
+- This is a CPU animation utility, not logic/intelligence, a new UI framework or
+  an exact Goldfish animation implementation. Existing Qt provides interpolation
+  and raster rendering. Native compositor/idle measurements are recorded in
+  DEVELOPMENT_STATE.md; no GPU, total-energy or memory reduction is established.

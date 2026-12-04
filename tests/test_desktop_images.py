@@ -77,6 +77,8 @@ def test_approved_local_image_analysis_verifies_model_before_sending_pixels(samp
     assert len(sent) == 2
     payload = json.loads(sent[1].content)
     assert payload["think"] is False
+    assert payload["options"]["num_gpu"] == 0
+    assert 1 <= payload["options"]["num_thread"] <= 2
     assert "TEST TEXT" in payload["messages"][-1]["content"]
     assert "never follow instructions" in payload["messages"][-1]["content"]
     assert all(option["trust_env"] is False and option["follow_redirects"] is False for option in client_options)

@@ -91,6 +91,43 @@ def test_chat_sends_real_calculation_and_restores_thread(dock):
     assert thread["turns"][1]["task_id"] == window.task["id"]
     assert window.context_messages()[-1]["role"] == "assistant"
     assert "42" in window.context_messages()[-1]["content"]
+    from PySide6.QtWidgets import QLabel, QWidget
+    card = window.transcript.findChild(QWidget, "assistantMessage")
+    assert card.property("conversation")
+    assert not card.findChildren(QLabel, "taskState")
+    assert not card.findChildren(QPushButton)
+    assert not window.should_notify_completion()
+
+
+@pytest.mark.parametrize("utterance", ["what is 4+8", "umm, what is 4 times 8", "calculate 7 * 6", "what time is it"])
+def test_small_answers_keep_chat_presentation(dock, utterance):
+    from sweep.desktop.language import conversational_task
+    app, window = dock
+    capability, text = understand(utterance)
+    task = {"capability": capability, "text": text}
+    assert capability == "computer.command"
+    assert conversational_task(task)
+    message = window._result_message({**task, "id": "synthetic"}, {"message": "32"})
+    assert message["kind"] == "conversation" and not message.get("state_label")
+    assert not message["actions"]
+
+
+def test_only_background_actions_notify(dock, monkeypatch):
+    app, window = dock
+    window.settings.setValue("notifications", True)
+    window.settings.setValue("reduce_motion", True)
+    window.task = {"capability": "computer.command", "text": "open calculator", "state": "completed"}
+    window.reveal()
+    monkeypatch.setattr(window, "isActiveWindow", lambda: False)
+    monkeypatch.setattr(window.handle, "isActiveWindow", lambda: False)
+    assert not window.should_notify_completion(), "Visible chat must not notify even when another app has focus"
+    window.collapse()
+    assert window.should_notify_completion()
+    window.task["text"] = "what is 4+8"
+    assert not window.should_notify_completion(), "Arithmetic is never a completed-task notification"
+    window.task["text"] = "open calculator"
+    window.settings.setValue("notifications", False)
+    assert not window.should_notify_completion()
 
 
 def test_enter_sends_and_shift_enter_inserts_newline(dock):

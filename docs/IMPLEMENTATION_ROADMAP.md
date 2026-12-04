@@ -5,6 +5,42 @@ before every new task, then [DEVELOPMENT_STATE.md](DEVELOPMENT_STATE.md). This i
 the current execution order; the original companion backlog remains supported.
 Statuses use the master directive's vocabulary. Targets are not achievements.
 
+**Latest Dec4 UI gate:** the user rejected `b31c7499f` despite its successful
+installed checks. Replace acrylic corner spill, redesign the owl, use a small
+motion library, carry a consistent material across every surface, and keep
+ordinary math in chat with no foreground completion notifications. Use CPU
+rendering/inference. Source revision now uses PyTweening + Qt raster painting;
+release validation is in progress in DEVELOPMENT_STATE.md. Do not mark this
+design accepted from a passing test suite.
+
+### Goldfish feature adoption, verified against public docs on Dec4
+
+The screenshots are the visual reference; documentation does not establish exact
+animation timings. The following is a capability map and continuation order,
+not a claim that Sweep implements everything Goldfish advertises.
+
+| Reference interaction | Sweep status and next working increment |
+|---|---|
+| Small chat bar, hover controls, pin, resize, desktop pet | Top notch, pin and two sizes implemented; bounded owl motion/hover preferences now under release validation. Free pet/other screen edges remain planned. |
+| Conversation, reminders, recurring prompts, briefs, nudges/inbox | Local chat/history implemented. Persisted local scheduler, delivery inbox, snooze/cancel and restart recovery are planned; no reminder button until execution works. |
+| Settings appearance, text scaling, auto-hide/dim, identity | Native appearance/intelligence/privacy pages and hover/idle controls implemented in source. Text scaling, edge positions, identity editing and auto-hide/dim are planned. |
+| Memory with entities and local activity capture | Current chat/context only. Opt-in capture, pause/exclusions, searchable entity views and retention/deletion need design and implementation; no passive capture enabled. |
+| One-key writing in another application and edit mode | Planned after UI: explicit selected-text capture, local preview, approved replace, undo and Escape; never overwrite an unrelated field. |
+| Dictation with hold/release and hands-free mode | Existing granted audio-file transcription; live microphone permission, key gestures, cancellation and insertion remain planned. |
+| Configurable shortcuts, tutorials, diagnostics and release notes | Fixed global reveal/Escape and diagnostics exist. Shortcut recording, interactive onboarding and in-app release notes remain planned. |
+| MCP memory connections | No audited desktop memory MCP product; explicit client pairing and local scoped read access remain planned. |
+| Account/community/billing controls | Reference-only product features. Do not add decorative accounts, payment or community buttons to the local companion. |
+
+Sources: [chat](https://docs.goldfish.sh/guides/chat/),
+[settings](https://docs.goldfish.sh/reference/settings/),
+[writing key](https://docs.goldfish.sh/guides/the-goldfish-key/),
+[edit mode](https://docs.goldfish.sh/guides/edit-mode/),
+[dictation](https://docs.goldfish.sh/guides/voice-dictation/),
+[privacy](https://docs.goldfish.sh/privacy/).
+These future additions must preserve Sweep's local-only contract and existing
+permission boundaries. Finish the UI gate before expanding this list in code;
+the enterprise order below remains the commercial roadmap.
+
 **2026-12-04 visual correction:** the Dec3 release did not meet the user's design
 expectations. Prioritize smoother motion without text reflow, clearer typography,
 contrast over bright/dark desktops, and consistent antialiased corners. Preserve

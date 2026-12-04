@@ -39,6 +39,7 @@ from PySide6.QtWidgets import (
 
 from sweep.store import _save_json
 
+from .language import conversational_task
 from .owl import Owl, owl_icon
 from .platform import launch_command, set_startup, startup_enabled
 from .runtime import CAPABILITIES, needs_approval, route, task_timeout
@@ -659,10 +660,15 @@ class SweepWindow(QMainWindow):
         self.owl.active = False
         self.owl.update()
         self.load_history()
-        if not self.isActiveWindow() and self.settings.value("notifications", True, type=bool):
+        if self.should_notify_completion():
             self.tray.showMessage("Sweep", "Your task " + self.task["state"] + ".", QSystemTrayIcon.MessageIcon.Information, 4000)
         if self.pending and not self.closing:
             QTimer.singleShot(0, self.run_next)
+
+    def should_notify_completion(self):
+        return bool(self.task and not conversational_task(self.task)
+                    and not self.isVisible()
+                    and self.settings.value("notifications", True, type=bool))
 
     def worker_error(self, error):
         if error == QProcess.ProcessError.FailedToStart and self.process is not None:

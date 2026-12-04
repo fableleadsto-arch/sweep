@@ -309,3 +309,43 @@ samples a transition pair separately from screenshot capture. This is one-machin
 evidence, not universal frame pacing, accessibility certification or exact Goldfish
 timing. Qt's [rich-text documentation](https://doc.qt.io/qt-6/richtext-html-subset.html)
 documents the supported paragraph line-height property used here.
+
+## CPU surface and interaction correction (2026-12-04, supersedes acrylic)
+
+The latest screenshot exposed a gap in the previous acceptance checks: empty
+space between messages was clear, but native acrylic still painted outside the
+rounded composer contour. The user also rejected the owl, inconsistent glass,
+ordinary arithmetic task cards and foreground completion notifications.
+
+Remove the unsupported acrylic compatibility API and its pause/restore timers.
+Use Qt Widgets' CPU raster painter for per-pixel translucent gradients and shared
+contours across composer, messages, panels and menus. This explicitly trades
+background blur for correct corners and bounded native work. It does not capture
+or retain the desktop, introduce Qt Quick/WebGL, or promise zero Windows compositor
+GPU usage. Whole-window hit regions remain limited to visible chat surfaces.
+Extended synthetic compositor checks compare actual outside-corner pixels with
+the uncovered background, as well as message contrast and transparent gaps.
+
+The original redesigned vector owl has finite blink/tilt gestures. Only the dock
+owl schedules an occasional 45-second gesture; task-card owls have no idle timer.
+Hidden/reduced-motion owners stop gestures. PyTweening 1.2.0 supplies a tiny
+precomputed curve table; Qt drives finite interpolation. A native custom easing
+callback caused an access violation during testing and was replaced, not shipped.
+Buttons, new messages, menus, panels and settings-page arrivals use bounded
+animations; existing text is not rescaled/reflowed per frame. Reduced-motion and
+reduced-transparency accessibility remain available. License and adoption review
+are in SOURCE_AND_DATASET_REGISTRY.md.
+
+Settings is now divided into Appearance, Intelligence and Privacy, with working
+hover and idle-motion controls. Calculator/time/date results use conversational
+presentation while retaining deterministic workers, source evidence and history.
+Application/file/web actions retain task controls. Completion notifications check
+chat visibility rather than the active-window flag of the separate input window;
+ordinary replies do not notify. Both local chat resource profiles and vision
+requests explicitly disable GPU offload; Quiet limits threads to two, Balanced
+chat to four. This is a request budget, not an OS-level resource sandbox.
+
+The Goldfish public-documentation capability map is in IMPLEMENTATION_ROADMAP.md.
+Reminder scheduling, inline rewriting, live dictation, passive memory and other
+unimplemented functions have no decorative control pretending they work.
+Passing source/package checks does not establish user design acceptance.

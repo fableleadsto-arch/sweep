@@ -2,7 +2,7 @@
 
 The window region is the union of the visible surfaces, never the transcript's
 bounding rectangle. Windows therefore passes clicks through the empty desktop
-between messages. An owned tool window confines native acrylic to the notch;
+between messages. An owned tool window holds the native composer;
 there is no desktop screenshot, browser host or continuous rendering loop.
 """
 from PySide6.QtCore import (
@@ -16,7 +16,6 @@ from PySide6.QtCore import (
     QRectF,
     Qt,
     QTimer,
-    QVariantAnimation,
 )
 from PySide6.QtGui import QPainterPathStroker, QRegion
 from PySide6.QtWidgets import (
@@ -25,13 +24,14 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLayout,
-    QMenu,
-    QPushButton,
     QVBoxLayout,
     QWidget,
 )
 
 from .appearance import GlassSurface, surface_path
+from .motion import MotionButton as QPushButton
+from .motion import MotionMenu as QMenu
+from .motion import Tween
 from .owl import Owl
 from .presentation import ChatTranscript
 
@@ -65,9 +65,8 @@ class NotchShell:
         self.frame.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setCentralWidget(self.frame)
         self.handle = GlassSurface(self.frame)
-        # Acrylic ignores the nonrectangular window region on current Windows.
-        # Confine it to a separate, owned notch window; the message overlay has
-        # no native backdrop, so gaps remain truly clear and click-through.
+        # Keep the native input separate from the click-through message overlay.
+        # Both use alpha-painted contours; no rectangular acrylic backdrop.
         self.handle.setWindowFlags(Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
         self.handle.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.handle.setObjectName("handle")
@@ -88,6 +87,7 @@ class NotchShell:
         self.open_button.clicked.connect(self.reveal)
         self.owl = Owl(self.open_button)
         self.owl.setFixedSize(24, 24)
+        self.owl.set_lively(True)
         self.owl.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         row.addWidget(self.open_button)
         self.input_controls = QWidget()
@@ -190,11 +190,8 @@ class NotchShell:
         self.body.setGraphicsEffect(self.body_effect)
         self.body_effect.setEnabled(False)
         self.geometry_animation = QPropertyAnimation(self, b"geometry", self)
-        self.geometry_animation.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self.geometry_animation.finished.connect(self.handle.resume_backdrop)
-        self.reveal_animation = QVariantAnimation(self)
-        self.reveal_animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
-        self.reveal_animation.valueChanged.connect(self._reveal_frame)
+        self.geometry_animation.setEasingCurve(QEasingCurve.Type.OutQuint)
+        self.reveal_animation = Tween(self, self._reveal_frame, curve="easeInOutCubic")
         self.dock_animation = QParallelAnimationGroup(self)
         self.dock_animation.addAnimation(self.geometry_animation)
         self.dock_animation.addAnimation(self.reveal_animation)
@@ -258,8 +255,8 @@ class NotchShell:
             self._open_bar_height = opened_height
             # A short upward slide keeps long histories from flying across the
             # screen. Text stays at its final width for the entire transition.
-            top = opened_height + 8 - round((1 - progress) * self._reveal_distance)
-            self.body.setGeometry(0, top, self.width(), max(1, self.height() - opened_height - 10))
+            top = opened_height + 12 - round((1 - progress) * self._reveal_distance)
+            self.body.setGeometry(0, top, self.width(), max(1, self.height() - opened_height - 12))
             self.handle.raise_()
             self._queue_surface_mask()
         finally:
@@ -341,8 +338,6 @@ class NotchShell:
     def _transition(self, target, opening):
         self.dock_animation.stop()
         self.geometry_animation.stop()
-        if not self.motion_reduced() and self.isVisible():
-            self.handle.pause_backdrop()
         self.setMinimumSize(*self.REST_SIZE)
         self.setMaximumSize(16777215, 16777215)
         if opening:
@@ -393,7 +388,6 @@ class NotchShell:
                 self._hover_suppressed = False
         self._layout_surfaces()
         self._update_surface_mask()
-        self.handle.resume_backdrop()
         self._focus_after_reveal = False
 
     def expand(self, focus=True):
@@ -444,7 +438,6 @@ class NotchShell:
             if self.motion_reduced():
                 self.setGeometry(self.geometry_animation.endValue())
             else:
-                self.handle.pause_backdrop()
                 self.geometry_animation.start()
             self._layout_surfaces()
 

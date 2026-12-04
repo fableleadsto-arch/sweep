@@ -16,6 +16,7 @@ def test_resource_budget_never_oversubscribes_available_cpus(monkeypatch, availa
     threads = limits["options"]["num_thread"]
     assert 1 <= threads <= max(1, (available or 1) - 1)
     assert threads <= (2 if profile == "efficient" else 4)
+    assert limits["options"]["num_gpu"] == 0
 
 
 def test_invalid_resource_budget_fails_before_opening_transport(monkeypatch):

@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QTableWidget,
+    QTabWidget,
     QWidget,
 )
 
@@ -233,6 +234,7 @@ def test_settings_hides_implementation_and_has_no_cloud_controls(dock, monkeypat
 
     def inspect(dialog):
         dialog.show()
+        dialog.findChild(QTabWidget, "settingsPages").setCurrentIndex(1)
         app.processEvents()
         advanced = dialog.findChild(QWidget, "advancedLocalSettings")
         assert advanced.isHidden()

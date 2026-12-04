@@ -16,7 +16,6 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
-    QDialog,
     QDialogButtonBox,
     QFileDialog,
     QFormLayout,
@@ -28,7 +27,6 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMessageBox,
     QPlainTextEdit,
-    QPushButton,
     QScrollArea,
     QTableWidget,
     QTabWidget,
@@ -38,12 +36,15 @@ from PySide6.QtWidgets import (
 )
 
 from .appearance import (
-    configure_window_glass,
     dock_style,
     icon,
     system_visual_preferences,
 )
 from .chat import ChatStore, result_text, understand, validate_proposal
+from .language import conversational_task
+from .motion import MotionButton as QPushButton
+from .motion import MotionDialog as QDialog
+from .motion import reveal_page
 from .notch import NotchShell
 from .platform import set_startup, startup_enabled
 from .presentation import granted_thumbnail, public_source
@@ -192,7 +193,8 @@ class DockWindow(NotchShell, SweepWindow):
                 button.setIcon(icon(name, color))
         self.handle.set_visual_preferences(self._visual_preferences)
         enabled = not self.settings.value("reduce_transparency", False, type=bool)
-        self.handle.set_glass_enabled(configure_window_glass(self.handle, enabled))
+        self.handle.set_glass_enabled(enabled)
+        self.owl.set_lively(self.settings.value("idle_motion", True, type=bool))
         self._glass_configured = True
         if self.motion_reduced() and self.dock_animation.state() == QAbstractAnimation.State.Running:
             self.dock_animation.stop()
@@ -231,7 +233,8 @@ class DockWindow(NotchShell, SweepWindow):
     def enterEvent(self, event):
         if hasattr(self, "hover_timer"):
             self.collapse_timer.stop()
-            if not self.expanded and not self._hover_suppressed:
+            if (not self.expanded and not self._hover_suppressed
+                    and self.settings.value("open_on_hover", True, type=bool)):
                 self.hover_timer.start(220)
         super().enterEvent(event)
 
@@ -519,6 +522,13 @@ class DockWindow(NotchShell, SweepWindow):
             self.timer.stop()
         self.refresh_chat()
 
+    def should_notify_completion(self):
+        # The composer is its own active native window. isActiveWindow() on
+        # the message overlay cannot tell whether the user can see the result.
+        return bool(self.task and not conversational_task(self.task)
+                    and not (self.isVisible() and self.expanded)
+                    and self.settings.value("notifications", True, type=bool))
+
     def restore_after_capture(self):
         if self._screen_capture_pending:
             self._screen_capture_pending = None
@@ -546,7 +556,7 @@ class DockWindow(NotchShell, SweepWindow):
                 state = "working"
         else:
             state = {"completed": "success", "failed": "attention", "interrupted": "attention"}.get(state, "idle")
-            if self.task["capability"] in {"conversation", "context.answer"} and state == "success":
+            if conversational_task(self.task) and state == "success":
                 state = "idle"
         self.owl.set_state(state)
 
@@ -568,7 +578,7 @@ class DockWindow(NotchShell, SweepWindow):
 
     def _result_message(self, task, result):
         task_id = task["id"]
-        conversation = task["capability"] in {"conversation", "context.answer"}
+        conversation = conversational_task(task)
         value = {"role": "assistant", "state": "completed", "state_label": "Complete",
                  "text": str(result.get("message") or result.get("text") or "Done.")[:30000]}
         if conversation:
@@ -647,7 +657,7 @@ class DockWindow(NotchShell, SweepWindow):
         self.prompt.setToolTip(title)
         waiting = len(self.pending)
         working = self.process is not None
-        replying = bool(working and self.task and self.task["capability"] in {"conversation", "context.answer"})
+        replying = bool(working and self.task and conversational_task(self.task))
         detail = ("Replying…" if replying else "Working on your request") if working else "On this device"
         if waiting:
             detail += f" · {waiting} waiting"
@@ -678,7 +688,7 @@ class DockWindow(NotchShell, SweepWindow):
                         task = None
                         raise ValueError("The task belongs to a different conversation.")
                     state = task["state"]
-                    conversation = task["capability"] in {"conversation", "context.answer"}
+                    conversation = conversational_task(task)
                     if state == "completed":
                         result = self.task_store.result(task_id)
                         value = self._result_message(task, result)
@@ -701,7 +711,7 @@ class DockWindow(NotchShell, SweepWindow):
                                              ("My reply was interrupted. You can try again." if conversation else "The task stopped before finishing. You can try again."))
                             value["actions"] = [("Review recovery" if task.get("source_tasks") else "Try again", f"sweep:retry/{task_id}", True)]
                 except (OSError, ValueError, KeyError):
-                    is_reply = bool(task and task["capability"] in {"conversation", "context.answer"})
+                    is_reply = bool(task and conversational_task(task))
                     value.update(state="failed", state_label="Reply unavailable" if is_reply else "Result unavailable",
                                  text="The saved reply is missing or damaged. You can ask me to reply again." if is_reply else
                                  "The saved result is missing or damaged. You can retry the task; its original record is preserved.")
@@ -1036,24 +1046,32 @@ class DockWindow(NotchShell, SweepWindow):
         dialog = QDialog(self)
         dialog.setWindowTitle("Sweep settings")
         available = self.screen().availableGeometry()
-        dialog.resize(min(560, available.width() - 40), min(730, available.height() - 48))
+        dialog.resize(min(560, available.width() - 40), min(650, available.height() - 48))
         dialog_layout = QVBoxLayout(dialog)
         dialog_layout.setContentsMargins(12, 12, 12, 12)
-        settings_scroll = QScrollArea()
-        settings_scroll.setObjectName("settingsScroll")
-        settings_scroll.setWidgetResizable(True)
-        settings_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        settings_body = QWidget()
-        settings_body.setObjectName("settingsBody")
-        settings_scroll.setWidget(settings_body)
-        dialog_layout.addWidget(settings_scroll, 1)
-        layout = QVBoxLayout(settings_body)
-        layout.setContentsMargins(14, 12, 14, 10)
-        layout.setSpacing(15)
-        layout.addWidget(label("Make yourself at home", "settingsTitle"))
-        introduction = label("Local intelligence. Your files, your conversations, your control.", "muted")
-        introduction.setWordWrap(True)
-        layout.addWidget(introduction)
+        dialog_layout.addWidget(label("Sweep settings", "settingsTitle"))
+        tabs = QTabWidget()
+        tabs.setObjectName("settingsPages")
+        tabs.currentChanged.connect(lambda index: reveal_page(tabs.widget(index)))
+        dialog_layout.addWidget(tabs, 1)
+
+        def page(title):
+            scroll = QScrollArea()
+            scroll.setObjectName("settingsScroll")
+            scroll.setWidgetResizable(True)
+            scroll.setFrameShape(QFrame.Shape.NoFrame)
+            body = QWidget()
+            body.setObjectName("settingsBody")
+            scroll.setWidget(body)
+            box = QVBoxLayout(body)
+            box.setContentsMargins(10, 12, 10, 12)
+            box.setSpacing(16)
+            tabs.addTab(scroll, title)
+            return box
+
+        appearance_page = page("Appearance")
+        layout = page("Intelligence")
+        privacy_page = page("Privacy")
         try:
             config = load_config(self.root)
         except (OSError, ValueError, RuntimeError) as exc:
@@ -1075,11 +1093,11 @@ class DockWindow(NotchShell, SweepWindow):
         resource_profile.setObjectName("resourceProfile")
         resource_profile.setAccessibleName("Resource use for local replies")
         resource_profile.addItem("Balanced", "balanced")
-        resource_profile.addItem("Quiet — less CPU and GPU use", "efficient")
+        resource_profile.addItem("Quiet — fewer CPU threads", "efficient")
         resource_profile.setCurrentIndex(max(0, resource_profile.findData(config.get("resource_profile", "balanced"))))
         resource_label.setBuddy(resource_profile)
         layout.addWidget(resource_profile)
-        resource_hint = label("Quiet limits local text replies to two CPU threads, avoids the GPU and releases the model sooner. Replies can take longer. Image analysis uses its own limits.", "muted")
+        resource_hint = label("Replies run on the CPU. Balanced uses up to four threads; Quiet uses up to two and releases the model sooner. Quiet replies can take longer.", "muted")
         resource_hint.setWordWrap(True)
         layout.addWidget(resource_hint)
         from .media_setup import model_ready
@@ -1093,7 +1111,12 @@ class DockWindow(NotchShell, SweepWindow):
         speech_setup.setEnabled(not speech_ready)
         speech_actions.addWidget(speech_setup)
         layout.addLayout(speech_actions)
-        layout.addWidget(label("Your desktop", "settingsSection"))
+        intelligence_page = layout
+        layout = privacy_page
+        layout.addWidget(label("Your data stays here", "settingsSection"))
+        privacy_hint = label("Conversations stay on this device. Reading your screen, opening applications and changing files still ask for the appropriate permission.", "muted")
+        privacy_hint.setWordWrap(True)
+        layout.addWidget(privacy_hint)
         allow = QCheckBox("Remember permission for public web tasks")
         allow.setChecked(self.settings.value("allow_web", False, type=bool))
         layout.addWidget(allow)
@@ -1103,13 +1126,27 @@ class DockWindow(NotchShell, SweepWindow):
         startup = QCheckBox("Open Sweep when I sign in")
         startup.setChecked(startup_enabled())
         layout.addWidget(startup)
+        privacy_page.addStretch(1)
+        layout = appearance_page
+        layout.addWidget(label("A little space for Sweep", "settingsSection"))
+        appearance_hint = label("Soft glass, floating replies and a small owl. Animations run briefly when something changes, then rest.", "muted")
+        appearance_hint.setWordWrap(True)
+        layout.addWidget(appearance_hint)
         reduce_motion = QCheckBox("Reduce motion")
         reduce_motion.setChecked(self.settings.value("reduce_motion", False, type=bool))
         layout.addWidget(reduce_motion)
         reduce_transparency = QCheckBox("Reduce transparency (solid background)")
         reduce_transparency.setChecked(self.settings.value("reduce_transparency", False, type=bool))
         layout.addWidget(reduce_transparency)
+        open_on_hover = QCheckBox("Show notch controls on hover")
+        open_on_hover.setChecked(self.settings.value("open_on_hover", True, type=bool))
+        layout.addWidget(open_on_hover)
+        idle_motion = QCheckBox("Let the owl blink and move occasionally")
+        idle_motion.setChecked(self.settings.value("idle_motion", True, type=bool))
+        layout.addWidget(idle_motion)
         layout.addWidget(label("Ctrl + Alt + Space opens Sweep · Esc folds it away", "muted"))
+        appearance_page.addStretch(1)
+        layout = intelligence_page
         advanced_button = QPushButton("›  Advanced local settings")
         advanced_button.setObjectName("advanced")
         advanced_button.setCheckable(True)
@@ -1152,6 +1189,8 @@ class DockWindow(NotchShell, SweepWindow):
                 self.settings.setValue("notifications", notifications.isChecked())
                 self.settings.setValue("reduce_motion", reduce_motion.isChecked())
                 self.settings.setValue("reduce_transparency", reduce_transparency.isChecked())
+                self.settings.setValue("open_on_hover", open_on_hover.isChecked())
+                self.settings.setValue("idle_motion", idle_motion.isChecked())
                 self.apply_appearance()
                 if startup.isChecked() != startup_enabled():
                     set_startup(startup.isChecked())

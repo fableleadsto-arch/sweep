@@ -1,6 +1,6 @@
 {
   "date": "2026-12-04",
-  "stage": "source verified; packaged and installed validation pending",
+  "stage": "packaged and installed; subsequently rejected by user; superseded UI work in companion-ui-2026-12-04.json",
   "compositor": {
     "light": {
       "clear_gap_max_rgb_difference": 0,
@@ -183,5 +183,21 @@
   "final_palette_regression": {
     "passed": 51,
     "seconds": 32.94
+  },
+  "release": {
+    "revision": "b31c7499fc6a328a16c18a2069ae0ec629748412",
+    "setup_bytes": 126135285,
+    "preserved_personal_files": 68,
+    "payload_files_verified": 3110,
+    "native_libraries_verified": 27,
+    "media_notices_verified": 28,
+    "actual_frozen_startup_s": {
+      "package_app": 7.44,
+      "package_setup": 12.53,
+      "installed_app": 6.28,
+      "installed_setup": 3.58
+    },
+    "installed_worker_flows_passed": 12,
+    "flow_scope": "Source native Qt driver plus installed frozen worker, separate actual frozen GUI smoke test"
   }
 }

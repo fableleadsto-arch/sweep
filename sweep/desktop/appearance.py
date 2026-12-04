@@ -1,9 +1,8 @@
 """Native dock materials and original vector controls, with no idle rendering loop.
 
-Windows acrylic is composed by the OS, without capturing the desktop.
-The low-tint accent path is required for translucent Qt tool windows: the
-standard DWM system material is nearly opaque. Unsupported systems use a
-readable solid fallback; accessibility preferences always take precedence.
+All surfaces use Qt's CPU raster painter and per-pixel alpha. The previous
+Windows acrylic compatibility path ignored corner masks and left rectangular
+halos. No native blur, desktop capture, GPU scene or shader is requested.
 """
 from __future__ import annotations
 
@@ -12,7 +11,7 @@ import math
 import sys
 from functools import lru_cache
 
-from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
+from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (
     QColor,
     QIcon,
@@ -65,7 +64,8 @@ QPushButton#primary:disabled { background: #454750; color: #a6a8b2; border-color
 QTextBrowser { background: transparent; border: none; padding: 8px; selection-background-color: #52596e; }
 QPlainTextEdit { background: #24262d; border: 1px solid #565862; border-radius: 9px; padding: 8px; font-size: 14px; selection-background-color: #52596e; }
 QLabel#muted { color: #b5b7c1; }
-QDialog, QMessageBox { background: #1d1f25; }
+QDialog, QMessageBox { background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #303238,stop:.3 #202227,stop:1 #181a20); }
+QDialog#sweepPanel { background: transparent; }
 QLineEdit, QComboBox, QSpinBox { background: #282a32; border: 1px solid #565862; border-radius: 6px; padding: 7px; selection-background-color: #52596e; }
 QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus { border-color: #aeb3c3; }
 QComboBox QAbstractItemView { background: #282a32; color: #f4f4f6; selection-background-color: #4a4e5c; selection-color: #ffffff; }
@@ -75,18 +75,17 @@ QListWidget::item { padding: 12px; border-radius: 6px; }
 QListWidget::item:selected { background: #444854; color: #ffffff; }
 QListWidget::item:hover { background: #353842; }
 QToolTip { background: #30333c; color: #ffffff; padding: 6px; border: 1px solid #60636f; border-radius: 5px; }
-QMenu { background: #282a32; border: 1px solid #555762; padding: 5px; }
+QMenu { background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #36383e,stop:1 #23252b); border: 1px solid #555762; padding: 5px; }
+QMenu#sweepMenu { background: transparent; border: none; padding: 7px; }
 QMenu::item { padding: 7px 20px; border-radius: 4px; }
 QMenu::item:selected { background: #484c59; }
 QMenu::separator { height: 1px; background: #4b4d57; margin: 4px 8px; }
 QScrollArea#transcript, QWidget#chatContent { background: transparent; border: none; }
 QLabel#messageText { font-size: 14px; color: #f5f5f7; background: transparent; }
 QLabel#messageRole, QLabel#eyebrow { color: #b5b7c1; font-size: 10px; font-weight: 600; }
-QFrame#userMessage { background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #f68b40,stop:1 #ee7d32); border: 1px solid rgba(255,206,166,72); border-radius: 17px; border-bottom-right-radius: 6px; }
+QFrame#userMessage, QFrame#assistantMessage, QFrame#assistantMessage[conversation="true"] { background: transparent; border: none; }
 QFrame#userMessage QLabel#messageText { color: #100b08; }
-QFrame#assistantMessage { background: rgba(24,25,29,240); border: 1px solid rgba(255,255,255,52); border-radius: 17px; }
-QFrame#assistantMessage[conversation="true"] { background: rgba(33,34,38,232); border: 1px solid rgba(255,255,255,78); border-bottom-left-radius: 6px; }
-QFrame#sourceCard, QFrame#artifactCard { background: #2a2c34; border: 1px solid #4a4d58; border-radius: 9px; }
+QFrame#sourceCard, QFrame#artifactCard { background: rgba(255,255,255,9); border: 1px solid #4a4d58; border-radius: 9px; }
 QLabel#taskTitle { font-size: 15px; font-weight: 600; }
 QLabel#taskState { color: #c5c8d5; font-size: 11px; padding-left: 9px; }
 QLabel#taskState[state="failed"], QLabel#taskState[state="interrupted"] { color: #ffb7a4; }
@@ -109,6 +108,9 @@ QTableCornerButton::section { background: #343740; border: none; }
 QTabWidget::pane { border: 1px solid #4b4e58; border-radius: 5px; }
 QTabBar::tab { background: #292c34; padding: 8px 14px; border-bottom: 2px solid transparent; }
 QTabBar::tab:selected { background: #3b3f4a; border-bottom-color: #d4b482; }
+QTabWidget#settingsPages::pane { border: none; background: transparent; }
+QTabWidget#settingsPages QTabBar::tab { background: transparent; color: #bfc2cd; border-radius: 8px; padding: 9px 17px; margin: 4px 4px 12px 0; }
+QTabWidget#settingsPages QTabBar::tab:selected { background: rgba(255,255,255,20); color: #fff8ef; border-bottom: 2px solid #d1ad85; }
 QProgressBar { background: #353842; border: none; border-radius: 2px; min-height: 4px; max-height: 4px; }
 QProgressBar::chunk { background: #cfb58c; border-radius: 2px; }
 QScrollBar:vertical { width: 7px; background: transparent; margin: 3px 0; }
@@ -128,7 +130,7 @@ QMainWindow { background: transparent; }
 QWidget { font-family: 'Segoe UI'; font-size: 13px; color: palette(window-text); }
 QFrame#dock { background: transparent; border: none; }
 QDialog, QMessageBox { background: palette(window); }
-QFrame#composer, QFrame#userMessage, QFrame#assistantMessage,
+QFrame#composer,
 QFrame#sourceCard, QFrame#artifactCard, QFrame#recoverySource {
     background: palette(base); border: 1px solid palette(text); border-radius: 10px;
 }
@@ -144,11 +146,8 @@ QScrollArea#settingsScroll, QWidget#settingsBody,
 QScrollArea#recoveryScroll, QWidget#recoveryBody { background: transparent; border: none; }
 QLabel#messageText { font-size: 14px; }
 QLabel#welcomeTitle { font-size: 23px; font-weight: 500; }
+QFrame#userMessage, QFrame#assistantMessage, QDialog#sweepPanel, QMenu#sweepMenu { background: transparent; border: none; }
 """
-
-
-def _windows_version_supported() -> bool:
-    return sys.platform == "win32" and sys.getwindowsversion().build >= 17763
 
 
 def system_visual_preferences() -> dict[str, bool]:
@@ -205,64 +204,9 @@ def dock_style(preferences: dict[str, bool] | None = None) -> str:
     if prefs.get("high_contrast", False):
         return _HIGH_CONTRAST_STYLE
     solid = """
-QFrame#assistantMessage, QFrame#assistantMessage[conversation="true"] { background: #2e2f34; }
 QPushButton#suggestion { background: #303135; }
 """ if prefs.get("reduce_transparency", False) else ""
     return DOCK_STYLE + solid
-
-
-def _set_window_backdrop(handle: int, enabled: bool) -> bool:
-    """Apply low-tint desktop acrylic to this window only.
-
-    SetWindowCompositionAttribute is an OS export, but its accent policy is a
-    compatibility API rather than a stable SDK contract. Keep it isolated and
-    optional. Tested against the native Windows compositor; the system backdrop
-    API was rejected for this design because its default tint hid the desktop.
-    No desktop bitmap is acquired or retained by the application.
-    """
-    from ctypes import wintypes
-
-    class AccentPolicy(ctypes.Structure):
-        _fields_ = [("state", wintypes.DWORD), ("flags", wintypes.DWORD),
-                    ("tint", wintypes.DWORD), ("animation", wintypes.DWORD)]
-
-    class CompositionData(ctypes.Structure):
-        _fields_ = [("attribute", wintypes.DWORD), ("data", ctypes.c_void_p),
-                    ("size", ctypes.c_size_t)]
-
-    # Clear any earlier default system material before applying a low-tint one.
-    if sys.getwindowsversion().build >= 22621:
-        setter = ctypes.WinDLL("dwmapi", use_last_error=True).DwmSetWindowAttribute
-        setter.argtypes = [wintypes.HWND, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD]
-        setter.restype = ctypes.c_long
-        material = ctypes.c_int(1)  # DWMSBT_NONE
-        setter(handle, 38, ctypes.byref(material), ctypes.sizeof(material))
-    setter = ctypes.WinDLL("user32", use_last_error=True).SetWindowCompositionAttribute
-    setter.argtypes = [wintypes.HWND, ctypes.POINTER(CompositionData)]
-    setter.restype = wintypes.BOOL
-    # ACCENT_ENABLE_ACRYLICBLURBEHIND=4. Alpha must be nonzero for acrylic;
-    # the Qt material supplies tint, keeping this native layer almost clear.
-    policy = AccentPolicy(4 if enabled else 0, 0, 0x01242220 if enabled else 0, 0)
-    data = CompositionData(19, ctypes.cast(ctypes.pointer(policy), ctypes.c_void_p), ctypes.sizeof(policy))
-    return bool(setter(handle, ctypes.byref(data)))
-
-
-def configure_window_glass(window, enabled: bool) -> bool:
-    """Request low-tint native acrylic, reverting to solid on any failure.
-
-    Call after the native window exists. Accessibility checks are repeated here
-    so opting into glass never overrides the OS's reduced-transparency setting.
-    A false result means the caller must paint an opaque surface.
-    """
-    try:
-        if not _windows_version_supported():
-            return False
-        prefs = system_visual_preferences()
-        allowed = bool(enabled and not prefs["high_contrast"] and not prefs["reduce_transparency"])
-        accepted = _set_window_backdrop(int(window.winId()), allowed)
-        return allowed and accepted
-    except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
-        return False
 
 
 def surface_path(rect: QRectF, radius: float, *, tail=None, top_flush=False):
@@ -291,17 +235,13 @@ def surface_path(rect: QRectF, radius: float, *, tail=None, top_flush=False):
 
 
 class GlassSurface(QFrame):
-    """Static smoked material with a faint light-catching rim, flat at screen top."""
+    """Raster-painted smoked glass with a rim, flat at the screen edge."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self._compact = False
         self._glass_enabled = False
-        self._backdrop_paused = False
-        self._backdrop_timer = QTimer(self)
-        self._backdrop_timer.setSingleShot(True)
-        self._backdrop_timer.timeout.connect(self._restore_backdrop)
         self._preferences = system_visual_preferences()
 
     def set_compact(self, compact: bool) -> None:
@@ -319,28 +259,6 @@ class GlassSurface(QFrame):
         if self._glass_enabled != bool(enabled):
             self._glass_enabled = bool(enabled)
             self.update()
-
-    def pause_backdrop(self):
-        # Resizing live Windows acrylic lags the layered-window mask and can
-        # leave rectangular corner trails. Keep translucent paint in motion,
-        # then restore the compositor blur at its final, stable geometry.
-        self._backdrop_timer.stop()
-        if self._glass_enabled and not self._backdrop_paused:
-            try:
-                self._backdrop_paused = _set_window_backdrop(int(self.winId()), False)
-            except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
-                pass
-
-    def resume_backdrop(self):
-        # Native material setup can block for several frames. Let Qt present
-        # the final geometry first, rather than stalling the last animation frame.
-        if self._backdrop_paused:
-            self._backdrop_timer.start(48)
-
-    def _restore_backdrop(self):
-        if self._backdrop_paused:
-            self._backdrop_paused = False
-            self.set_glass_enabled(configure_window_glass(self, self._glass_enabled))
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -389,6 +307,46 @@ class GlassSurface(QFrame):
         painter.setPen(QPen(accent, 1.0))
         painter.drawLine(QPointF(rect.width() * 0.25, rect.bottom()),
                          QPointF(rect.width() * 0.75, rect.bottom()))
+
+
+class GlassCard(QFrame):
+    """Paint once inside the exact contour; no stylesheet backing rectangle."""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAutoFillBackground(False)
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        user = self.objectName() == "userMessage"
+        tail = "right" if user else "left" if self.property("conversation") else None
+        rect = QRectF(self.rect()).adjusted(.5, .5, -.5, -.5)
+        shape = surface_path(rect, 17, tail=tail)
+        owner = self.window()
+        prefs = getattr(owner, "_visual_preferences", {})
+        solid = prefs.get("reduce_transparency", False)
+        if prefs.get("high_contrast", False):
+            p.fillPath(shape, self.palette().color(QPalette.ColorRole.Base))
+            p.setPen(QPen(self.palette().color(QPalette.ColorRole.Text), 1))
+            p.drawPath(shape)
+            return
+        material = QLinearGradient(rect.topLeft(), rect.bottomRight())
+        if user:
+            material.setColorAt(0, QColor("#f99a54"))
+            material.setColorAt(.45, QColor("#f28b42"))
+            material.setColorAt(1, QColor("#ed7f38"))
+        else:
+            material.setColorAt(0, QColor(37, 39, 45, 255 if solid else 215))
+            material.setColorAt(.35, QColor(25, 27, 33, 255 if solid else 221))
+            material.setColorAt(1, QColor(20, 22, 28, 255 if solid else 225))
+        p.fillPath(shape, material)
+        rim = QLinearGradient(rect.topLeft(), rect.bottomRight())
+        rim.setColorAt(0, QColor(255, 250, 239, 85))
+        rim.setColorAt(.4, QColor(255, 250, 239, 40))
+        rim.setColorAt(1, QColor(255, 250, 239, 56))
+        p.setPen(QPen(rim, 1))
+        p.drawPath(shape)
 
 
 @lru_cache(maxsize=128)

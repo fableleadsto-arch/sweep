@@ -133,6 +133,49 @@ def test_pending_hover_is_cancelled_by_explicit_fold(dock):
     assert not window.expanded and not window.hover_timer.isActive()
 
 
+def test_owl_gesture_stops_and_hidden_or_reduced_ui_never_idles(dock):
+    app, window = dock
+    neutral = window.owl.grab().toImage()
+    window.owl._idle_gesture()
+    assert window.owl._motion.state() == QAbstractAnimation.State.Running
+    window.owl._motion.setCurrentTime(460)
+    assert window.owl.grab().toImage() != neutral, "The gesture must visibly change the vector"
+    QTest.qWait(1000)
+    assert window.owl._motion.state() == QAbstractAnimation.State.Stopped
+    assert window.owl._gesture == 0
+    assert window.owl._idle.remainingTime() > 40000
+    window.hide()
+    assert not window.owl._idle.isActive()
+    window.show()
+    window.settings.setValue("reduce_motion", True)
+    window.apply_appearance()
+    assert not window.owl._idle.isActive()
+    window.owl._idle_gesture()
+    assert window.owl._motion.state() == QAbstractAnimation.State.Stopped
+
+
+def test_hover_setting_and_appearance_preferences_persist(dock, monkeypatch):
+    from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QTabWidget
+    app, window = dock
+    def save(dialog):
+        tabs = dialog.findChild(QTabWidget, "settingsPages")
+        assert [tabs.tabText(i) for i in range(tabs.count())] == ["Appearance", "Intelligence", "Privacy"]
+        for control in dialog.findChildren(QCheckBox):
+            if control.text() in {"Show notch controls on hover", "Let the owl blink and move occasionally"}:
+                control.setChecked(False)
+        dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Save).click()
+        return QDialog.DialogCode.Accepted
+    monkeypatch.setattr(QDialog, "exec", save)
+    window.show_settings()
+    assert not window.settings.value("open_on_hover", True, type=bool)
+    assert not window.owl._idle.isActive()
+    window.collapse()
+    window._hover_suppressed = False
+    from PySide6.QtGui import QEnterEvent
+    window.enterEvent(QEnterEvent(QPoint(), QPoint(), QPoint()))
+    assert not window.hover_timer.isActive()
+
+
 def test_hover_reveals_only_small_controls_without_focus(dock, monkeypatch):
     app, window = dock
     monkeypatch.setattr(window, "underMouse", lambda: True)

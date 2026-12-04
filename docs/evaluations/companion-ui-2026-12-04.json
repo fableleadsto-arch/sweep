@@ -1,0 +1,272 @@
+{
+  "date": "2026-12-04",
+  "stage": "source verified; packaging pending",
+  "design_acceptance": "not established",
+  "material": "CPU raster alpha, no native backdrop or screenshot-based material",
+  "compositor": {
+    "light": {
+      "clear_gap_max_rgb_difference": 0,
+      "text_contrast": {
+        "assistantMessage": 10.89,
+        "userMessage": 7.76
+      },
+      "corner_max_rgb_difference": 0,
+      "expanded": {
+        "wall_s": 5.016,
+        "cpu_s": 0.0781,
+        "machine_cpu_percent": 0.13,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "collapsed": {
+        "wall_s": 5.001,
+        "cpu_s": 0.0469,
+        "machine_cpu_percent": 0.078,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "motion": {
+        "sampled_frames": 28,
+        "slide_pixels": 32,
+        "open_ms": 240,
+        "close_ms": 200,
+        "largest_sampled_frame_interval_ms": 19.63
+      },
+      "passed": true,
+      "qt_renders_only": false,
+      "material": "CPU raster alpha; no native backdrop",
+      "system_visual_preferences": {
+        "high_contrast": false,
+        "reduce_motion": false,
+        "reduce_transparency": false
+      },
+      "background": "light"
+    },
+    "wallpaper": {
+      "clear_gap_max_rgb_difference": 0,
+      "text_contrast": {
+        "assistantMessage": 13.6,
+        "userMessage": 7.76
+      },
+      "corner_max_rgb_difference": 0,
+      "expanded": {
+        "wall_s": 5.012,
+        "cpu_s": 0.0,
+        "machine_cpu_percent": 0.0,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "collapsed": {
+        "wall_s": 5.008,
+        "cpu_s": 0.0,
+        "machine_cpu_percent": 0.0,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "motion": {
+        "sampled_frames": 28,
+        "slide_pixels": 32,
+        "open_ms": 240,
+        "close_ms": 200,
+        "largest_sampled_frame_interval_ms": 20.93
+      },
+      "passed": true,
+      "qt_renders_only": false,
+      "material": "CPU raster alpha; no native backdrop",
+      "system_visual_preferences": {
+        "high_contrast": false,
+        "reduce_motion": false,
+        "reduce_transparency": false
+      },
+      "background": "wallpaper"
+    },
+    "dark_125_percent": {
+      "clear_gap_max_rgb_difference": 0,
+      "text_contrast": {
+        "assistantMessage": 16.1,
+        "userMessage": 7.76
+      },
+      "corner_max_rgb_difference": 0,
+      "expanded": {
+        "wall_s": 5.015,
+        "cpu_s": 0.0312,
+        "machine_cpu_percent": 0.052,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "collapsed": {
+        "wall_s": 5.001,
+        "cpu_s": 0.0312,
+        "machine_cpu_percent": 0.052,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "motion": {
+        "sampled_frames": 29,
+        "slide_pixels": 32,
+        "open_ms": 240,
+        "close_ms": 200,
+        "largest_sampled_frame_interval_ms": 18.17
+      },
+      "passed": true,
+      "qt_renders_only": false,
+      "material": "CPU raster alpha; no native backdrop",
+      "system_visual_preferences": {
+        "high_contrast": false,
+        "reduce_motion": false,
+        "reduce_transparency": false
+      },
+      "background": "dark"
+    },
+    "final_wallpaper": {
+      "clear_gap_max_rgb_difference": 0,
+      "text_contrast": {
+        "assistantMessage": 13.6,
+        "userMessage": 7.76
+      },
+      "corner_max_rgb_difference": 0,
+      "expanded": {
+        "wall_s": 5.011,
+        "cpu_s": 0.0625,
+        "machine_cpu_percent": 0.104,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "collapsed": {
+        "wall_s": 5.007,
+        "cpu_s": 0.2031,
+        "machine_cpu_percent": 0.338,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "motion": {
+        "sampled_frames": 28,
+        "slide_pixels": 32,
+        "open_ms": 240,
+        "close_ms": 200,
+        "largest_sampled_frame_interval_ms": 25.3
+      },
+      "passed": true,
+      "qt_renders_only": false,
+      "material": "CPU raster alpha; no native backdrop",
+      "system_visual_preferences": {
+        "high_contrast": false,
+        "reduce_motion": false,
+        "reduce_transparency": false
+      },
+      "background": "wallpaper"
+    }
+  },
+  "regression": {
+    "passed": 889,
+    "skipped": 6,
+    "seconds": 146.5,
+    "skip_reason": "Windows symlink privileges"
+  },
+  "source_flow": {
+    "worker_executable": "source",
+    "approvals": [
+      "Allow this task?",
+      "Create a transformed copy?",
+      "Create a transformed copy?",
+      "Read your screen?"
+    ],
+    "observations": [
+      {
+        "request": "yo Sweep",
+        "capability": "conversation",
+        "elapsed_s": 0.84,
+        "first_preview_s": null,
+        "message": "Hey! What's on your mind?"
+      },
+      {
+        "request": "today was rough ngl, can u give me one short suggestion?",
+        "capability": "conversation",
+        "elapsed_s": 44.52,
+        "first_preview_s": 42.28,
+        "message": "Sure, how about trying a short walk outside to clear your head?"
+      },
+      {
+        "request": "show me an example of a kind message to a friend who had a bad day",
+        "capability": "conversation",
+        "elapsed_s": 21.39,
+        "first_preview_s": 3.48,
+        "message": "Sure! Here's an example of a kind message to a friend who had a bad day:\n\n\"Hey [Friend's Name], I'm here for you. Sometimes life can be tough, but I want you to know that you're not alone. Remember, you're loved and appreciated. Take some time to yourself and try to laugh, even if it's just for a few minutes. I'm here to listen if you need to talk, but I also believe in your ability to get through this. Stay strong, and I'll be here for you whenever you need me.\""
+      },
+      {
+        "request": "All cats are mammals. All mammals are animals. Are all cats animals?",
+        "capability": "conversation",
+        "elapsed_s": 0.74,
+        "first_preview_s": null,
+        "message": "Yes. From your premises, all cats are animals (cats -> mammals -> animals)."
+      },
+      {
+        "request": "My project is called Lumen. Suggest one short next step for organizing its notes.",
+        "capability": "conversation",
+        "elapsed_s": 12.28,
+        "first_preview_s": 5.26,
+        "message": "A great next step could be to create a digital notebook or a simple text file that you can use to organize your project notes. This will help keep everything in one place and make it easier to find and reference as needed."
+      },
+      {
+        "request": "What is my project called?",
+        "capability": "conversation",
+        "elapsed_s": 4.08,
+        "first_preview_s": 3.07,
+        "message": "Your project is called Lumen."
+      },
+      {
+        "request": "calculate 17 * 23",
+        "capability": "computer.command",
+        "elapsed_s": 1.33,
+        "first_preview_s": null,
+        "message": "17 * 23 = 391"
+      },
+      {
+        "request": "open character map",
+        "capability": "computer.command",
+        "elapsed_s": 2.59,
+        "first_preview_s": null,
+        "message": "Opened character map; its application window is visible."
+      },
+      {
+        "request": "Remove duplicate rows",
+        "capability": "data.transform",
+        "elapsed_s": 1.43,
+        "first_preview_s": null,
+        "message": "Removed duplicates from orders.csv. 3 input rows \u2192 2 output rows. Saved a new CSV file; the original is unchanged."
+      },
+      {
+        "request": "Now convert it to JSON",
+        "capability": "data.transform",
+        "elapsed_s": 1.82,
+        "first_preview_s": null,
+        "message": "Converted data-855276e531d5.csv. 2 input rows \u2192 2 output rows. Saved a new JSON file; the original is unchanged."
+      },
+      {
+        "request": "Read my screen",
+        "capability": "screen.read",
+        "elapsed_s": 4.69,
+        "first_preview_s": null,
+        "message": "I read the visible text on your primary display. This is a single capture; OCR can make mistakes. The screenshot was discarded. Recognized text stays in this chat."
+      },
+      {
+        "request": "What were the two quantities in that screen text?",
+        "capability": "context.answer",
+        "elapsed_s": 26.24,
+        "first_preview_s": 25.82,
+        "message": "The two quantities in the screen text are:\n- Invoice quantity: 12\n- Packing quantity: 10\n\nSource excerpts supplied:\n[1] Screen text\n\nBased on saved screen text, not a live view. OCR may contain errors."
+      }
+    ]
+  },
+  "limits": [
+    "Qt native fixture input, not independent OS automation; Computer Use native pipe unavailable.",
+    "Synthetic desktop only; frame callback timing is not GPU presentation timing.",
+    "Idle samples last five seconds and exclude inference, DWM/GPU and a full idle gesture cycle.",
+    "Background blur was removed to avoid native acrylic rectangular spill.",
+    "Goldfish feature parity remains incomplete; roadmap records outstanding capabilities."
+  ],
+  "final_focused": {
+    "passed": 72,
+    "seconds": 34.71
+  }
+}

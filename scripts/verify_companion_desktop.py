@@ -104,6 +104,9 @@ def main():
                 lambda r: bool(r.get("message")) and not r.get("proposal"))
             run("What is my project called?", lambda r: "lumen" in r["message"].casefold())
             run("calculate 17 * 23", lambda r: "391" in r["message"])
+            arithmetic = window._result_message(window.task, window.task_store.result(window.task["id"]))
+            assert arithmetic["kind"] == "conversation" and not arithmetic.get("state_label")
+            assert not arithmetic["actions"] and not window.should_notify_completion()
             run("open character map", lambda r: r.get("status") == "ok")
             data = workspace / "orders.csv"
             original = "item,quantity\nbolt,2\nbolt,2\nnut,3\n"

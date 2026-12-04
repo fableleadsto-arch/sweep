@@ -24,12 +24,11 @@ def main():
     root = Path(tempfile.mkdtemp(prefix="sweep-notch-check-"))
     os.environ["SWEEP_DESKTOP_DIR"] = str(root / "desktop")
     os.environ["SWEEP_CONTROLLER_DIR"] = str(root / "controller")
-    from PySide6.QtCore import QAbstractAnimation, QPoint, QRectF, Qt
+    from PySide6.QtCore import QAbstractAnimation, QEventLoop, QPoint, QRectF, Qt, QTimer
     from PySide6.QtGui import QColor, QLinearGradient, QPainter
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QDialog, QWidget
 
-    from sweep.desktop.appearance import _set_window_backdrop
     from sweep.desktop.dock import DockWindow
 
     app = QApplication([])
@@ -80,7 +79,9 @@ def main():
         assert capture().save(str(root / f"{name}.png"))
 
     def settle():
-        QTest.qWait(450)
+        loop = QEventLoop()
+        QTimer.singleShot(450, loop.quit)
+        loop.exec()
         assert window.dock_animation.state() == QAbstractAnimation.State.Stopped
         assert not window.body_effect.isEnabled()
 
@@ -103,6 +104,11 @@ def main():
         window.reveal()
         settle()
         save("welcome")
+        menu = window.options_button.menu()
+        menu.popup(window.handle.mapToGlobal(QPoint(window.handle.width() - 180, window.handle.height() + 8)))
+        QTest.qWait(180)
+        menu.grab().save(str(root / "options-menu.png"))
+        menu.hide()
         if background:
             uncovered = QPoint(180, 300)
             assert not window.mask().contains(uncovered)
@@ -119,25 +125,6 @@ def main():
             window.reveal()
             settle()
             measurements["clear_gap_max_rgb_difference"] = delta
-            if window.handle._glass_enabled:
-                background.stripes = True
-                background.update()
-                QTest.qWait(200)
-                blurred = capture()
-                assert _set_window_backdrop(int(window.handle.winId()), False)
-                QTest.qWait(200)
-                clear = capture()
-                assert _set_window_backdrop(int(window.handle.winId()), True)
-                def contrast(pixmap):
-                    image, scale = pixmap.toImage(), pixmap.devicePixelRatio()
-                    values = [image.pixelColor(int(x * scale), int(43 * scale)).lightness() for x in range(50, 250)]
-                    return sum(abs(a - b) for a, b in zip(values[:-10], values[10:], strict=True)) / (len(values) - 10)
-                before, after = contrast(clear), contrast(blurred)
-                assert before > 20 and after < before * .5, (before, after)
-                measurements["notch_acrylic"] = {"clear_stripe_contrast": round(before, 2), "blurred_stripe_contrast": round(after, 2)}
-                background.stripes = False
-                background.update()
-                QTest.qWait(200)
         for role, text in [("assistant", "hey! how’s it going?"), ("user", "hello"),
                            ("assistant", "hey, what’s up?"), ("user", "hi")]:
             window.chat_store.append(window.thread_id, {"role": role, "text": text})
@@ -164,6 +151,28 @@ def main():
                 ratios[name] = round((b + .05) / (a + .05), 2)
             assert min(ratios.values()) >= 7, ratios
             measurements["text_contrast"] = ratios
+            # The earlier gap-only check missed blur escaping rounded corners.
+            # Compare every extreme corner against the *same* uncovered fixture.
+            surfaces = [window.handle, *window.transcript.floating_surfaces()]
+            corners = []
+            for surface in surfaces:
+                for x, y in [(0, surface.height() - 1), (surface.width() - 1, surface.height() - 1)]:
+                    point = window.mapFromGlobal(surface.mapToGlobal(QPoint(x, y)))
+                    corners.append(point)
+            painted = capture().toImage()
+            window.hide()
+            QTest.qWait(100)
+            bare = capture().toImage()
+            differences = []
+            for point in corners:
+                x, y = round(point.x() * scale), round(point.y() * scale)
+                a, b = painted.pixelColor(x, y), bare.pixelColor(x, y)
+                differences.append(max(abs(c - d) for c, d in zip(a.getRgb()[:3], b.getRgb()[:3], strict=True)))
+            assert max(differences, default=0) <= 2, differences
+            measurements["corner_max_rgb_difference"] = max(differences, default=0)
+            window.show()
+            window.reveal()
+            settle()
         samples = []
         def record_frame(value):
             samples.append((window.expanded, time.perf_counter(), float(value)))
@@ -203,9 +212,16 @@ def main():
         original_exec = QDialog.exec
         def inspect(dialog):
             dialog.show()
-            QTest.qWait(100)
+            QTest.qWait(220)
             name = "history" if "conversations" in dialog.windowTitle() else "settings"
             dialog.grab().save(str(root / f"{name}.png"))
+            from PySide6.QtWidgets import QTabWidget
+            tabs = dialog.findChild(QTabWidget, "settingsPages")
+            if tabs:
+                for index in range(tabs.count()):
+                    tabs.setCurrentIndex(index)
+                    QTest.qWait(180)
+                    dialog.grab().save(str(root / f"settings-{index}.png"))
             dialog.reject()
             return QDialog.DialogCode.Rejected
         QDialog.exec = inspect
@@ -215,7 +231,7 @@ def main():
         finally:
             QDialog.exec = original_exec
         measurements.update({"passed": True, "qt_renders_only": not args.compositor,
-                             "native_backdrop_accepted": window.handle._glass_enabled,
+                             "material": "CPU raster alpha; no native backdrop",
                              "system_visual_preferences": window._visual_preferences,
                              "background": args.background, "workspace": str(root)})
         (root / "summary.json").write_text(json.dumps(measurements, indent=2), encoding="utf-8")

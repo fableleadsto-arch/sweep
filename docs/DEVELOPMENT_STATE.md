@@ -19,6 +19,13 @@ registered tool, UI control, or passing mock test with an operational feature.
 
 ## Latest direction and order
 
+Dec4 latest correction: the user again rejected the visual result and explicitly
+requested a redesigned animated owl, no rectangular corner spill, consistent
+glass, symmetry, third-party motion code, CPU-only execution, ordinary arithmetic
+as chat, and no task notifications while chat is visible. This is the active UI
+gate, before capability expansion. Goldfish feature adoption is tracked in the
+roadmap below the current UI work; no all-features/parity claim is justified.
+
 Dec4 correction: the user rejected the Dec3 motion, typography, contrast and
 corner finish. The functional release gate did not establish acceptable design.
 Keep polishing this native UI against the supplied Goldfish screenshots before
@@ -91,6 +98,14 @@ hosting ahead of the first coherent TradeOps workflow.
 
 ## Notch polish follow-up (2026-12-04)
 
+Historical checkpoint, subsequently rejected by the user. Runtime `b31c7499f`
+was committed/pushed, packaged and installed. Package/installed checks verified
+3,110 payload files, 27 native libraries and 28 media notices. Upgrade preserved
+68 personal files. Actual frozen GUI/setup startup passed; all 12 companion flows
+passed with the installed worker through the source native test driver. Cold chat
+took 35.78 s (33.59 s to preview), app launch 2.10 s and screen OCR 1.63 s.
+This evidence records function and preservation, not design acceptance.
+
 - Fixed a motion defect: QVariantAnimation emitted endpoint changes while its
   stopped animation was being configured. Block those signals before starting
   or reversing, retaining the actual visible progress. The overlay now keeps its
@@ -112,8 +127,8 @@ hosting ahead of the first coherent TradeOps workflow.
   Broad desktop regression: **885 passed, six Windows symlink skips**, 93.31 s.
   A final palette fix explicitly applies the input placeholder color across the
   owned tool-window boundary; its focused follow-up passed **51 tests**, 32.94 s.
-  Ruff and scoped whitespace checks passed. Packaged/installed validation is
-  pending. Cold inference and
+  Ruff and scoped whitespace checks passed. Packaged/installed validation passed
+  as recorded above. Cold inference and
   broader capability backlog are unchanged; this does not claim user acceptance.
 
 ## Floating notch release milestone (2026-12-03)
@@ -196,16 +211,53 @@ Historical, superseded by the Dec3 floating-notch layout; never installed.
 
 ## Current verified release
 
-Installed code release: **`26f846bf312573fe3e1f7f03245083536f3050f4`**, committed
-and pushed. Installer: `dist/Sweep-Setup.exe`, **126,133,598 bytes**. The Dec3
-upgrade preserved all **60 personal files hash-for-hash**. Dirty-tree provenance
+Installed code release: **`b31c7499fc6a328a16c18a2069ae0ec629748412`**, committed
+and pushed. Installer: `dist/Sweep-Setup.exe`, **126,135,285 bytes**. The earlier Dec4
+upgrade preserved all **68 personal files hash-for-hash**. Dirty-tree provenance
 is explicit; unrelated user work was not committed. The installer remains unsigned.
 The new floating-notch UI replaces the Nov28 installed layout. Package and
 installed verification passed app/setup checksums, all **3,110** payload CRCs,
 **27** native-library hashes and **28** license-notice hashes. Isolated frozen
-app/setup startup and clean-exit checks passed: package **6.29 / 14.60 s**,
-installed **10.47 / 6.43 s**. No new models or inference frameworks were bundled.
-See [Dec3 release evidence](evaluations/notch-dock-2026-12-03.json).
+app/setup startup and clean-exit checks passed: package **7.44 / 12.53 s**,
+installed **6.28 / 3.58 s**. No new models or inference frameworks were bundled.
+The subsequent UI revision described below is being validated, not yet installed.
+
+## CPU-painted companion revision (2026-12-04, source gate passed)
+
+- Removed native acrylic: it ignored masks and escaped the rounded corners.
+  Shared alpha-painted contours now cover the notch, messages, menus and panels.
+  These are translucent raster surfaces, not real background blur. No desktop
+  screenshot is used to paint the app. Windows' own compositor GPU cost is not
+  controlled or measured by Sweep.
+- Redesigned the owl as an original small vector mark, with bounded blink/tilt
+  gestures and a 45-second idle interval. Hidden/reduced-motion owners stop it.
+  PyTweening 1.2.0 supplies sampled easing; Qt interpolates finite keyframes.
+  An initial custom native callback crashed and was removed. No new render loop,
+  model, web host or inference framework. See the resource registry for licensing.
+- Message arrivals, controls, menus, settings tabs and panels have short motion.
+  Reply widths remain stable while folding; outer gutters and vertical gaps are
+  symmetric. Settings has Appearance, Intelligence and Privacy pages, with real
+  hover/idle controls. History, attachment, permission and evidence actions remain.
+- Calculator/time/date replies retain deterministic execution and saved evidence
+  but display as conversation. Visible chat suppresses task-completion toasts;
+  ordinary replies never produce them. Both chat profiles and image requests
+  explicitly request CPU execution; thread limits remain bounded.
+- Focused gate: 223 passed, 53.84 s. Broad gate: **889 passed, six Windows symlink
+  skips**, 146.50 s. Final accessibility/panel/gesture checks: **72 passed**, 34.71 s.
+  Ruff passes. Native synthetic
+  light/wallpaper/dark (125% DPI) captures show zero RGB difference at sampled
+  outside-corner/gap pixels. Reply contrast 10.89–16.10:1, user text 7.76:1.
+  Largest sampled transition gaps 18.17–25.30 ms. Five-second idle process samples
+  0–0.338% total-machine CPU; these exclude model work/DWM and do not cover a full
+  45-second idle-gesture cycle. No universal smoothness/energy guarantee.
+- All 12 real source companion checks passed, including the arithmetic-chat
+  assertion, visible Character Map launch (2.59 s), file preservation and screen
+  OCR (4.69 s). Cold chat took 44.52 s; this overlapped the end of regression work
+  and is not a speedup benchmark. Saved-screen follow-up took 26.24 s. Cold local
+  latency remains unresolved. [Evidence](evaluations/companion-ui-2026-12-04.json).
+- Next: commit/push owned files,
+  build/verify/install preserving data, then record actual release evidence.
+  User design acceptance and complete Goldfish capability parity remain open.
 
 ## Retained companion foundation (2026-11-28)
 
@@ -453,8 +505,9 @@ host's native client and the enterprise products are not completed by this relea
 
 ## Next action and release gate
 
-The Dec3 floating-notch source/package/installed gate is complete and the release
-is installed with personal data preserved. Keep UI refinement ahead of other work:
+The earlier Dec4 runtime `b31c7499f` is installed with personal data preserved.
+The CPU-painted revision has passed source gates and awaits packaging/upgrade.
+Keep UI refinement ahead of other work:
 use the user's five screenshots and any subsequent feedback as the reference.
 Exact reference parity and independent OS-input inspection remain unverified;
 passing functional checks does not establish that the user accepts the design.
