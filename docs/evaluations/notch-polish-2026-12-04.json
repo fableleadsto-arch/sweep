@@ -124,6 +124,47 @@
         "reduce_transparency": false
       },
       "background": "wallpaper"
+    },
+    "light_final_palette": {
+      "clear_gap_max_rgb_difference": 0,
+      "notch_acrylic": {
+        "clear_stripe_contrast": 48.26,
+        "blurred_stripe_contrast": 0.33
+      },
+      "text_contrast": {
+        "assistantMessage": 11.08,
+        "userMessage": 7.18
+      },
+      "expanded": {
+        "wall_s": 5.002,
+        "cpu_s": 0.0469,
+        "machine_cpu_percent": 0.078,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "collapsed": {
+        "wall_s": 5.009,
+        "cpu_s": 0.125,
+        "machine_cpu_percent": 0.208,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "motion": {
+        "sampled_frames": 28,
+        "slide_pixels": 32,
+        "open_ms": 240,
+        "close_ms": 200,
+        "largest_sampled_frame_interval_ms": 26.88
+      },
+      "passed": true,
+      "qt_renders_only": false,
+      "native_backdrop_accepted": true,
+      "system_visual_preferences": {
+        "high_contrast": false,
+        "reduce_motion": false,
+        "reduce_transparency": false
+      },
+      "background": "light"
     }
   },
   "limitations": [
@@ -138,5 +179,9 @@
     "skipped": 6,
     "seconds": 93.31,
     "skip_reason": "Windows symlink privileges"
+  },
+  "final_palette_regression": {
+    "passed": 51,
+    "seconds": 32.94
   }
 }

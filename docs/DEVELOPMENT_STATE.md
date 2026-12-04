@@ -110,6 +110,8 @@ hosting ahead of the first coherent TradeOps workflow.
   Five-second idle UI CPU samples: 0–0.078% of total-machine CPU, excluding DWM/GPU.
 - [Polish evidence](evaluations/notch-polish-2026-12-04.json) records the samples.
   Broad desktop regression: **885 passed, six Windows symlink skips**, 93.31 s.
+  A final palette fix explicitly applies the input placeholder color across the
+  owned tool-window boundary; its focused follow-up passed **51 tests**, 32.94 s.
   Ruff and scoped whitespace checks passed. Packaged/installed validation is
   pending. Cold inference and
   broader capability backlog are unchanged; this does not claim user acceptance.

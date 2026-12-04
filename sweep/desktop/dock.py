@@ -180,6 +180,9 @@ class DockWindow(NotchShell, SweepWindow):
             palette.setColor(QPalette.ColorRole.LinkVisited, QColor("#e0e6ff"))
             palette.setColor(QPalette.ColorRole.PlaceholderText, QColor("#b9bac2"))
         self.setPalette(palette)
+        # The composer is an owned top-level tool window. Qt does not propagate
+        # the root palette across that boundary, so set the input explicitly.
+        self.prompt.setPalette(palette)
         for button in self.findChildren(QPushButton):
             name = button.property("dockIcon")
             if name:

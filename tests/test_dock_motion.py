@@ -52,6 +52,8 @@ def test_dock_grows_from_top_edge_and_fold_returns_to_small_bar(dock):
     assert window.handle.height() == 48
     assert window.prompt.mapToGlobal(QPoint()).y() < window.body.mapToGlobal(QPoint()).y()
     assert window.prompt.hasFocus()
+    from PySide6.QtGui import QPalette
+    assert window.prompt.palette().color(QPalette.ColorRole.PlaceholderText).alpha() == 255
     QTest.keyClick(window.prompt, Qt.Key.Key_Escape)
     settle(app, window)
     assert not window.expanded and not window.body.isVisible()
