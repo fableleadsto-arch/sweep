@@ -49,12 +49,33 @@ def test_material_has_real_alpha_and_solid_accessibility_fallback(monkeypatch):
     surface.show()
     app.processEvents()
     clear = surface.grab().toImage().pixelColor(200, 200)
-    assert 80 < clear.alpha() < 180, "The glass must not become another opaque dark panel"
+    assert 180 < clear.alpha() < 235, "Glass must retain translucency and enough tint for text contrast"
     surface.set_glass_enabled(False)
     assert surface.grab().toImage().pixelColor(200, 200).alpha() == 255
     prefs["reduce_transparency"] = True
     surface.set_glass_enabled(True)
     assert surface.grab().toImage().pixelColor(200, 200).alpha() == 255
     surface.close()
+    surface.deleteLater()
+    app.processEvents()
+
+
+def test_native_blur_restore_waits_until_motion_settles(monkeypatch):
+    from PySide6.QtTest import QTest
+    app = QApplication.instance() or QApplication([])
+    calls = []
+    monkeypatch.setattr(appearance, "_set_window_backdrop", lambda *args: True)
+    monkeypatch.setattr(appearance, "configure_window_glass", lambda *args: calls.append("restore") or True)
+    surface = appearance.GlassSurface()
+    surface.set_glass_enabled(True)
+    surface.pause_backdrop()
+    surface.resume_backdrop()
+    assert not calls, "Restoring acrylic must not stall the last animation frame"
+    surface.pause_backdrop()  # An interrupted transition cancels queued setup.
+    QTest.qWait(70)
+    assert not calls
+    surface.resume_backdrop()
+    QTest.qWait(70)
+    assert calls == ["restore"] and not surface._backdrop_timer.isActive()
     surface.deleteLater()
     app.processEvents()

@@ -18,6 +18,7 @@ from pathlib import Path
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compositor", action="store_true")
+    parser.add_argument("--background", choices=("wallpaper", "light", "dark"), default="wallpaper")
     args = parser.parse_args()
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     root = Path(tempfile.mkdtemp(prefix="sweep-notch-check-"))
@@ -49,6 +50,8 @@ def main():
             p.drawEllipse(QRectF(self.width() / 2 + 10, 150, 320, 320))
             p.setPen(QColor("#2b4d61"))
             p.drawText(int(self.width() / 2 - 180), 225, "SYNTHETIC DESKTOP — empty space stays clear")
+            if args.background != "wallpaper":
+                p.fillRect(self.rect(), QColor("#ffffff" if args.background == "light" else "#17181b"))
             if self.stripes:
                 for x in range(0, self.width(), 10):
                     p.fillRect(x, 0, 10, 48, QColor("white" if x % 20 == 0 else "black"))
@@ -141,6 +144,29 @@ def main():
         window.refresh_chat()
         QTest.qWait(100)
         save("conversation")
+        if background:
+            from PySide6.QtGui import QPalette
+            from PySide6.QtWidgets import QLabel
+            def luminance(color):
+                channels = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
+                            for v in color.getRgbF()[:3]]
+                return sum(a * b for a, b in zip(channels, (.2126, .7152, .0722), strict=True))
+            picture = capture().toImage()
+            scale = picture.devicePixelRatio()
+            ratios = {}
+            for name in ("assistantMessage", "userMessage"):
+                card = window.transcript.findChild(QWidget, name)
+                label = card.findChild(QLabel, "messageText")
+                point = card.mapTo(window, QPoint(card.width() // 2, card.height() - 5))
+                surface = picture.pixelColor(round(point.x() * scale), round(point.y() * scale))
+                foreground = label.palette().color(QPalette.ColorRole.WindowText)
+                a, b = sorted((luminance(surface), luminance(foreground)))
+                ratios[name] = round((b + .05) / (a + .05), 2)
+            assert min(ratios.values()) >= 7, ratios
+            measurements["text_contrast"] = ratios
+        samples = []
+        def record_frame(value):
+            samples.append((window.expanded, time.perf_counter(), float(value)))
         idle("expanded")
         window.collapse()
         QTest.qWait(80)
@@ -152,6 +178,19 @@ def main():
         idle("collapsed")
         window.reveal()
         settle()
+        # Measure a separate transition pair without screenshot capture in its
+        # event loop; screenshot overhead is not a frame-rendering measurement.
+        window.reveal_animation.valueChanged.connect(record_frame)
+        window.collapse()
+        settle()
+        window.reveal()
+        settle()
+        window.reveal_animation.valueChanged.disconnect(record_frame)
+        intervals = [(b[1] - a[1]) * 1000 for a, b in zip(samples, samples[1:], strict=False)
+                     if a[0] == b[0]]
+        measurements["motion"] = {"sampled_frames": len(samples), "slide_pixels": window._reveal_distance,
+                                  "open_ms": 240, "close_ms": 200,
+                                  "largest_sampled_frame_interval_ms": round(max(intervals, default=0), 2)}
         window.transcript.render([{"role": "assistant", "state": "running", "state_label": "Reading",
                                    "task_title": "Reading your document", "text": "Extracting text from the synthetic invoice."}])
         QTest.qWait(80)
@@ -177,7 +216,8 @@ def main():
             QDialog.exec = original_exec
         measurements.update({"passed": True, "qt_renders_only": not args.compositor,
                              "native_backdrop_accepted": window.handle._glass_enabled,
-                             "system_visual_preferences": window._visual_preferences, "workspace": str(root)})
+                             "system_visual_preferences": window._visual_preferences,
+                             "background": args.background, "workspace": str(root)})
         (root / "summary.json").write_text(json.dumps(measurements, indent=2), encoding="utf-8")
         print(json.dumps(measurements), flush=True)
     finally:

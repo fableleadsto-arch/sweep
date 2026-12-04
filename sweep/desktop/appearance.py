@@ -12,7 +12,7 @@ import math
 import sys
 from functools import lru_cache
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import (
     QColor,
     QIcon,
@@ -27,7 +27,7 @@ from PySide6.QtWidgets import QFrame
 
 DOCK_STYLE = """
 QMainWindow { background: transparent; }
-QWidget { font-family: 'Segoe UI'; font-size: 13px; color: #f4f4f6; }
+QWidget { font-family: 'Segoe UI Variable Text', 'Segoe UI'; font-size: 14px; font-weight: 400; color: #f5f5f7; }
 QFrame#dock { background: transparent; border: none; }
 QFrame#handle { background: transparent; border: none; }
 QFrame#handle QLabel { background: transparent; }
@@ -45,7 +45,7 @@ QFrame#recoverySource { background: #25272e; border: 1px solid #454750; border-r
 QScrollArea#recoveryScroll, QWidget#recoveryBody, QScrollArea#settingsScroll, QWidget#settingsBody { background: transparent; border: none; }
 QLabel#conversationTitle { font-size: 13px; font-weight: 600; color: #e7e7eb; }
 QLabel#conversationDetail { font-size: 11px; color: #b5b7c1; }
-QPlainTextEdit#messageInput { border: none; background: transparent; padding: 2px 3px; font-size: 13px; selection-background-color: #52596e; }
+QPlainTextEdit#messageInput { border: none; background: transparent; padding: 3px 4px; font-size: 14px; color: #fafafa; selection-background-color: #52596e; }
 QPushButton { background: #30323a; border: 1px solid #4c4e58; border-radius: 8px; padding: 7px 10px; }
 QPushButton:hover { background: #40424b; border-color: #747681; }
 QPushButton:pressed { background: #24262e; }
@@ -80,12 +80,12 @@ QMenu::item { padding: 7px 20px; border-radius: 4px; }
 QMenu::item:selected { background: #484c59; }
 QMenu::separator { height: 1px; background: #4b4d57; margin: 4px 8px; }
 QScrollArea#transcript, QWidget#chatContent { background: transparent; border: none; }
-QLabel#messageText { font-size: 13px; color: #f0f0f4; background: transparent; }
+QLabel#messageText { font-size: 14px; color: #f5f5f7; background: transparent; }
 QLabel#messageRole, QLabel#eyebrow { color: #b5b7c1; font-size: 10px; font-weight: 600; }
-QFrame#userMessage { background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #f7954b,stop:1 #eb7a30); border: 1px solid rgba(255,212,166,95); border-radius: 17px; border-bottom-right-radius: 5px; }
-QFrame#userMessage QLabel#messageText { color: #23160e; }
-QFrame#assistantMessage { background: rgba(22,23,27,220); border: 1px solid rgba(255,255,255,52); border-radius: 17px; }
-QFrame#assistantMessage[conversation="true"] { background: rgba(46,47,52,172); border: 1px solid rgba(255,255,255,115); border-bottom-left-radius: 5px; }
+QFrame#userMessage { background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #f68b40,stop:1 #ee7d32); border: 1px solid rgba(255,206,166,72); border-radius: 17px; border-bottom-right-radius: 6px; }
+QFrame#userMessage QLabel#messageText { color: #100b08; }
+QFrame#assistantMessage { background: rgba(24,25,29,240); border: 1px solid rgba(255,255,255,52); border-radius: 17px; }
+QFrame#assistantMessage[conversation="true"] { background: rgba(33,34,38,232); border: 1px solid rgba(255,255,255,78); border-bottom-left-radius: 6px; }
 QFrame#sourceCard, QFrame#artifactCard { background: #2a2c34; border: 1px solid #4a4d58; border-radius: 9px; }
 QLabel#taskTitle { font-size: 15px; font-weight: 600; }
 QLabel#taskState { color: #c5c8d5; font-size: 11px; padding-left: 9px; }
@@ -94,7 +94,7 @@ QLabel#attachmentCaption { color: #c3c6d0; font-size: 11px; }
 QLabel#sourceSnippet { color: #c3c6d0; font-size: 12px; }
 QLabel#welcomeTitle { font-size: 23px; font-weight: 500; color: #f6f6f8; }
 QLabel#welcomeDescription { font-size: 13px; color: #b5b7c1; }
-QPushButton#suggestion { background: rgba(48,49,53,195); border: 1px solid rgba(255,255,255,65); border-radius: 13px; padding: 4px 10px; font-size: 11px; color: #e1e1e5; }
+QPushButton#suggestion { background: rgba(36,37,41,235); border: 1px solid rgba(255,255,255,65); border-radius: 13px; padding: 4px 10px; font-size: 12px; color: #ededf0; }
 QPushButton#suggestion:hover { background: #383b44; border-color: #777b89; color: #ffffff; }
 QPushButton#cardAction { background: transparent; color: #c9d0eb; border: 1px solid transparent; padding: 5px 3px; font-size: 11px; }
 QPushButton#cardAction:hover { background: #3a3e49; }
@@ -265,6 +265,31 @@ def configure_window_glass(window, enabled: bool) -> bool:
         return False
 
 
+def surface_path(rect: QRectF, radius: float, *, tail=None, top_flush=False):
+    """One circular-corner contour for paint and native hit regions.
+
+    Arc segments match Qt's stylesheet radii. Quadratic approximations previously
+    cut across the painted borders, leaving uneven corners on the desktop.
+    """
+    r = QRectF(rect)
+    radius = min(radius, r.width() / 2, r.height() / 2)
+    tl = tr = 0 if top_flush else radius
+    bl, br = (6, radius) if tail == "left" else (radius, 6) if tail == "right" else (radius, radius)
+    path = QPainterPath(QPointF(r.left() + tl, r.top()))
+    path.lineTo(r.right() - tr, r.top())
+    if tr:
+        path.arcTo(QRectF(r.right() - 2 * tr, r.top(), 2 * tr, 2 * tr), 90, -90)
+    path.lineTo(r.right(), r.bottom() - br)
+    path.arcTo(QRectF(r.right() - 2 * br, r.bottom() - 2 * br, 2 * br, 2 * br), 0, -90)
+    path.lineTo(r.left() + bl, r.bottom())
+    path.arcTo(QRectF(r.left(), r.bottom() - 2 * bl, 2 * bl, 2 * bl), 270, -90)
+    path.lineTo(r.left(), r.top() + tl)
+    if tl:
+        path.arcTo(QRectF(r.left(), r.top(), 2 * tl, 2 * tl), 180, -90)
+    path.closeSubpath()
+    return path
+
+
 class GlassSurface(QFrame):
     """Static smoked material with a faint light-catching rim, flat at screen top."""
 
@@ -273,6 +298,10 @@ class GlassSurface(QFrame):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self._compact = False
         self._glass_enabled = False
+        self._backdrop_paused = False
+        self._backdrop_timer = QTimer(self)
+        self._backdrop_timer.setSingleShot(True)
+        self._backdrop_timer.timeout.connect(self._restore_backdrop)
         self._preferences = system_visual_preferences()
 
     def set_compact(self, compact: bool) -> None:
@@ -291,39 +320,54 @@ class GlassSurface(QFrame):
             self._glass_enabled = bool(enabled)
             self.update()
 
+    def pause_backdrop(self):
+        # Resizing live Windows acrylic lags the layered-window mask and can
+        # leave rectangular corner trails. Keep translucent paint in motion,
+        # then restore the compositor blur at its final, stable geometry.
+        self._backdrop_timer.stop()
+        if self._glass_enabled and not self._backdrop_paused:
+            try:
+                self._backdrop_paused = _set_window_backdrop(int(self.winId()), False)
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
+                pass
+
+    def resume_backdrop(self):
+        # Native material setup can block for several frames. Let Qt present
+        # the final geometry first, rather than stalling the last animation frame.
+        if self._backdrop_paused:
+            self._backdrop_timer.start(48)
+
+    def _restore_backdrop(self):
+        if self._backdrop_paused:
+            self._backdrop_paused = False
+            self.set_glass_enabled(configure_window_glass(self, self._glass_enabled))
+
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = QRectF(self.rect()).adjusted(0.5, -0.5, -0.5, -0.5)
-        radius = min(12.0 if self._compact else 22.0, rect.width() / 2, rect.height() / 2)
-        shape = QPainterPath(QPointF(rect.left(), rect.top()))
-        shape.lineTo(rect.right(), rect.top())
-        shape.lineTo(rect.right(), rect.bottom() - radius)
-        shape.quadTo(rect.right(), rect.bottom(), rect.right() - radius, rect.bottom())
-        shape.lineTo(rect.left() + radius, rect.bottom())
-        shape.quadTo(rect.left(), rect.bottom(), rect.left(), rect.bottom() - radius)
-        shape.closeSubpath()
+        shape = surface_path(rect, min(20, self.height() / 2), top_flush=True)
         if self._preferences.get("high_contrast", False):
             painter.fillPath(shape, self.palette().color(QPalette.ColorRole.Window))
             painter.setPen(QPen(self.palette().color(QPalette.ColorRole.WindowText), 1.0))
             painter.drawPath(shape)
             return
         transparent = self._glass_enabled and not self._preferences.get("reduce_transparency", False)
-        alpha = 140 if transparent else 255
+        alpha = 202 if transparent else 255
         material = QLinearGradient(rect.topLeft(), rect.bottomRight())
         material.setColorAt(0.0, QColor(12, 12, 15, alpha))
-        material.setColorAt(0.3, QColor(8, 8, 11, min(255, alpha + 16)))
-        material.setColorAt(1.0, QColor(8, 8, 11, min(255, alpha + 26)))
+        material.setColorAt(0.3, QColor(12, 12, 15, min(255, alpha + 4)))
+        material.setColorAt(1.0, QColor(10, 10, 13, min(255, alpha + 10)))
         painter.fillPath(shape, material)
         sheen = QLinearGradient(rect.topLeft(), QPointF(rect.left(), min(rect.bottom(), 140.0)))
         sheen.setColorAt(0.0, QColor(255, 255, 255, 9))
         sheen.setColorAt(1.0, QColor(255, 255, 255, 0))
         painter.fillPath(shape, sheen)
         rim = QLinearGradient(rect.topLeft(), rect.bottomRight())
-        rim.setColorAt(0.0, QColor(255, 255, 255, 70))
-        rim.setColorAt(0.35, QColor(255, 255, 255, 45))
-        rim.setColorAt(0.70, QColor(255, 255, 255, 28))
-        rim.setColorAt(1.0, QColor(255, 255, 255, 60))
+        rim.setColorAt(0.0, QColor(255, 255, 255, 48))
+        rim.setColorAt(0.35, QColor(255, 255, 255, 28))
+        rim.setColorAt(0.70, QColor(255, 255, 255, 20))
+        rim.setColorAt(1.0, QColor(255, 255, 255, 38))
         # A broad, faint inner reflection plus a sharp edge gives the glass
         # thickness without an offscreen blur effect or an animation timer.
         painter.save()

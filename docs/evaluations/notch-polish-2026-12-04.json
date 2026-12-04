@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-04",
+  "stage": "source verified; packaged and installed validation pending",
+  "compositor": {
+    "light": {
+      "clear_gap_max_rgb_difference": 0,
+      "notch_acrylic": {
+        "clear_stripe_contrast": 48.26,
+        "blurred_stripe_contrast": 0.33
+      },
+      "text_contrast": {
+        "assistantMessage": 11.08,
+        "userMessage": 7.18
+      },
+      "expanded": {
+        "wall_s": 5.01,
+        "cpu_s": 0.0,
+        "machine_cpu_percent": 0.0,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "collapsed": {
+        "wall_s": 5.006,
+        "cpu_s": 0.0,
+        "machine_cpu_percent": 0.0,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "motion": {
+        "sampled_frames": 28,
+        "slide_pixels": 32,
+        "open_ms": 240,
+        "close_ms": 200,
+        "largest_sampled_frame_interval_ms": 25.42
+      },
+      "passed": true,
+      "qt_renders_only": false,
+      "native_backdrop_accepted": true,
+      "system_visual_preferences": {
+        "high_contrast": false,
+        "reduce_motion": false,
+        "reduce_transparency": false
+      },
+      "background": "light"
+    },
+    "dark_125_percent": {
+      "clear_gap_max_rgb_difference": 0,
+      "notch_acrylic": {
+        "clear_stripe_contrast": 48.22,
+        "blurred_stripe_contrast": 0.31
+      },
+      "text_contrast": {
+        "assistantMessage": 14.77,
+        "userMessage": 7.18
+      },
+      "expanded": {
+        "wall_s": 5.005,
+        "cpu_s": 0.0312,
+        "machine_cpu_percent": 0.052,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "collapsed": {
+        "wall_s": 5.009,
+        "cpu_s": 0.0,
+        "machine_cpu_percent": 0.0,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "motion": {
+        "sampled_frames": 28,
+        "slide_pixels": 32,
+        "open_ms": 240,
+        "close_ms": 200,
+        "largest_sampled_frame_interval_ms": 20.69
+      },
+      "passed": true,
+      "qt_renders_only": false,
+      "native_backdrop_accepted": true,
+      "system_visual_preferences": {
+        "high_contrast": false,
+        "reduce_motion": false,
+        "reduce_transparency": false
+      },
+      "background": "dark"
+    },
+    "wallpaper": {
+      "clear_gap_max_rgb_difference": 0,
+      "notch_acrylic": {
+        "clear_stripe_contrast": 48.26,
+        "blurred_stripe_contrast": 0.33
+      },
+      "text_contrast": {
+        "assistantMessage": 12.94,
+        "userMessage": 7.18
+      },
+      "expanded": {
+        "wall_s": 5.003,
+        "cpu_s": 0.0469,
+        "machine_cpu_percent": 0.078,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "collapsed": {
+        "wall_s": 5.004,
+        "cpu_s": 0.0,
+        "machine_cpu_percent": 0.0,
+        "worker_polling": false,
+        "mask_timer": false
+      },
+      "motion": {
+        "sampled_frames": 28,
+        "slide_pixels": 32,
+        "open_ms": 240,
+        "close_ms": 200,
+        "largest_sampled_frame_interval_ms": 18.94
+      },
+      "passed": true,
+      "qt_renders_only": false,
+      "native_backdrop_accepted": true,
+      "system_visual_preferences": {
+        "high_contrast": false,
+        "reduce_motion": false,
+        "reduce_transparency": false
+      },
+      "background": "wallpaper"
+    }
+  },
+  "limitations": [
+    "One Windows machine; not a frame-rate guarantee",
+    "Computer Use native pipe unavailable; no independent OS-input pass",
+    "No DWM/GPU or total engine resource benchmark",
+    "Cold local inference latency unchanged",
+    "Exact Goldfish parity and user design acceptance not established"
+  ],
+  "regression": {
+    "passed": 885,
+    "skipped": 6,
+    "seconds": 93.31,
+    "skip_reason": "Windows symlink privileges"
+  }
+}

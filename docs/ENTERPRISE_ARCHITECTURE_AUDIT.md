@@ -1,6 +1,6 @@
 # Sweep enterprise architecture audit
 
-Baseline audit: 2026-10-28, runtime `3ae1258be`. Updated: 2026-12-03.
+Baseline audit: 2026-10-28, runtime `3ae1258be`. Updated: 2026-12-04.
 Current verified desktop runtime: `26f846bf3`. Status: **Partially implemented**
 (Phase 0). Governing requirements: [master directive](directives/SWEEP_ENTERPRISE_MASTER.md)
 and [resource directive](directives/SWEEP_IMPLEMENTATION_RESOURCES.md).
@@ -283,3 +283,29 @@ The upgrade preserved 60 personal files hash-for-hash. Final keyboard/motion and
 lifecycle checks passed 23 tests, after 883 broad regression passes and six
 Windows symlink skips. See [release evidence](evaluations/notch-dock-2026-12-03.json)
 for exact samples and limits, including unresolved cold local inference latency.
+
+## Native UI polish correction (2026-12-04)
+
+The user rejected the Dec3 motion, type, contrast and corner finish. Its passing
+functional checks are not design acceptance. Reuse the same Python/Qt shell,
+chat/permission contracts and local data; no new framework, font download or model.
+
+The message overlay now takes its final geometry once before opening. Only the
+notch contour and opacity animate, so paragraphs and scrollbars do not reflow.
+The 240 ms open and 200 ms fold use continuous easing and a bounded 32 px message
+slide. Controls fade after the notch opens and before it narrows. Effects are
+disabled at rest. Animation endpoint configuration blocks signals: Qt otherwise
+emitted phantom endpoint frames before starting/reversing a transition. Windows acrylic is paused during resizing to avoid rectangular
+compositor trails, then restored at stable geometry; translucent paint remains.
+One circular-arc path supplies the notch paint and native region, with a fringe
+that preserves antialiased border pixels. Bubble hit regions follow the same
+Qt stylesheet arc radii rather than mismatched quadratic approximations.
+
+Native Segoe UI Variable Text falls back to Segoe UI; chat uses 14 px type and
+20 px lines. Darker translucent surfaces and near-black text on orange improve
+contrast on bright desktops. The verification harness measures actual compositor
+surface colors, clear gaps and acrylic on light/dark synthetic desktops, and
+samples a transition pair separately from screenshot capture. This is one-machine
+evidence, not universal frame pacing, accessibility certification or exact Goldfish
+timing. Qt's [rich-text documentation](https://doc.qt.io/qt-6/richtext-html-subset.html)
+documents the supported paragraph line-height property used here.

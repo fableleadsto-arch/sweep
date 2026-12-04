@@ -178,6 +178,7 @@ class DockWindow(NotchShell, SweepWindow):
         if not contrast:
             palette.setColor(QPalette.ColorRole.Link, QColor("#e0e6ff"))
             palette.setColor(QPalette.ColorRole.LinkVisited, QColor("#e0e6ff"))
+            palette.setColor(QPalette.ColorRole.PlaceholderText, QColor("#b9bac2"))
         self.setPalette(palette)
         for button in self.findChildren(QPushButton):
             name = button.property("dockIcon")

@@ -54,7 +54,7 @@ def rich_text(text: str) -> str:
     escaped = html.escape(text)
     escaped = re.sub(r"\*\*([^\n]+?)\*\*", r"<b>\1</b>", escaped)
     escaped = re.sub(r"`([^`\n]+)`", r'<span style="font-family: Consolas">\1</span>', escaped)
-    return escaped.replace("\n", "<br>")
+    return '<p style="margin:0; line-height:20px">' + escaped.replace("\n", "<br>") + '</p>'
 
 
 def public_source(url: str) -> tuple[str, str] | None:
@@ -268,7 +268,7 @@ class ChatTranscript(QScrollArea):
         card.setAccessibleName("Your message" if user else "Sweep reply" if conversation else "Sweep task result")
         card.setProperty("messagePlainText", str(message.get("text", "")))
         body = QVBoxLayout(card)
-        body.setContentsMargins(13, 8, 13, 9) if conversation or user else body.setContentsMargins(14, 12, 14, 12)
+        body.setContentsMargins(14, 8, 14, 9) if conversation or user else body.setContentsMargins(14, 12, 14, 12)
         body.setSpacing(8)
         if not user and not conversation:
             heading = QHBoxLayout()

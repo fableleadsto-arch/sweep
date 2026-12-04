@@ -40,11 +40,12 @@ def test_dock_grows_from_top_edge_and_fold_returns_to_small_bar(dock):
     area = window.screen().availableGeometry()
     assert window.width() == 44 and window.height() == 30
     sizes = []
-    window.geometry_animation.valueChanged.connect(lambda rect: sizes.append(rect.height()))
+    window.reveal_animation.valueChanged.connect(lambda _: sizes.append((window.width(), window.handle.width())))
     window.reveal()
     assert not window.prompt.isHidden(), "Opening motion must not block immediate typing"
     settle(app, window)
-    assert any(30 < height < 480 for height in sizes)
+    assert all(width == 380 for width, _ in sizes), "Text layout must stay stable while opening"
+    assert any(44 < handle_width < 380 for _, handle_width in sizes)
     assert window.y() == area.top()
     assert abs(window.geometry().center().x() - area.center().x()) <= 1
     assert window.width() == 380 and window.height() == 480
@@ -58,6 +59,7 @@ def test_dock_grows_from_top_edge_and_fold_returns_to_small_bar(dock):
     assert window.width() == 44 and window.height() == 30
     assert window.handle.size() == window.size()
     assert not window.timer.isActive()
+    assert not window.controls_effect.isEnabled()
 
 
 def test_reversing_motion_preserves_target_size_and_draft(dock):
@@ -65,9 +67,13 @@ def test_reversing_motion_preserves_target_size_and_draft(dock):
     window.reveal()
     window.prompt.setPlainText("Keep this draft when I fold the dock")
     QTest.qWait(70)
+    before_reverse = window._reveal_progress
     window.collapse()
+    assert window._reveal_progress == before_reverse, "Configuring a reverse must not render endpoint frames"
     QTest.qWait(45)
+    before_reverse = window._reveal_progress
     window.reveal()
+    assert window._reveal_progress == before_reverse
     settle(app, window)
     assert window.width() == 380 and window.height() == 480
     assert window.prompt.toPlainText().startswith("Keep this draft")
@@ -167,6 +173,28 @@ def test_fold_moves_messages_upward_without_reflow(dock):
     assert window.body.y() < before_y
     assert card.width() == before_width
     assert 0 < window.body_effect.opacity() < 1
+    assert window.controls_effect.opacity() == 0, "Controls fade before the notch narrows"
+    assert before_y - window.body.y() <= 32
+    settle(app, window)
+
+
+def test_opening_long_conversation_keeps_wrap_and_scroll_stable(dock):
+    app, window = dock
+    window.reveal()
+    settle(app, window)
+    window.transcript.render([{"role": "assistant", "text": "Readable text with stable wrapping. " * 70}])
+    QTest.qWait(50)
+    card = window.transcript.findChild(QWidget, "assistantMessage")
+    width = card.width()
+    window.collapse()
+    settle(app, window)
+    window.reveal()
+    for elapsed in (0, 40, 80, 120, 180, 239):
+        window.dock_animation.setCurrentTime(elapsed)
+        app.processEvents()
+        assert card.width() == width
+        assert window.transcript.horizontalScrollBar().maximum() == 0
+        assert not window.prompt.isHidden()
     settle(app, window)
 
 

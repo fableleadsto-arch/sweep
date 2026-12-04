@@ -1,6 +1,6 @@
 # Sweep continuation state
 
-Updated: 2026-12-03. Read this file when the user says **continue**. Keep one
+Updated: 2026-12-04. Read this file when the user says **continue**. Keep one
 current backlog here; update evidence and the next action after each milestone.
 The full original requirement mapping remains in `PRODUCT_REQUIREMENTS.md`.
 
@@ -18,6 +18,13 @@ commit and push them, then validate and replace the installer. Do not equate a
 registered tool, UI control, or passing mock test with an operational feature.
 
 ## Latest direction and order
+
+Dec4 correction: the user rejected the Dec3 motion, typography, contrast and
+corner finish. The functional release gate did not establish acceptable design.
+Keep polishing this native UI against the supplied Goldfish screenshots before
+other work. The current pass stabilizes text layout during motion, sequences the
+controls and notch, strengthens contrast and aligns painted and native corners.
+Source/package/installed validation for this follow-up is tracked below.
 
 Dec3 user screenshots clarify the current UI gate: a 44×30 owl-only notch,
 small hover controls, a slim input bar at the top, and separate floating messages.
@@ -81,6 +88,31 @@ lightweight. Existing authenticated text hosting remains source-only with native
 pairing, multi-device TLS, expiry/crash recovery and broader tenant isolation still
 missing. Never send confidential business files to untrusted peers. Do not expand
 hosting ahead of the first coherent TradeOps workflow.
+
+## Notch polish follow-up (2026-12-04)
+
+- Fixed a motion defect: QVariantAnimation emitted endpoint changes while its
+  stopped animation was being configured. Block those signals before starting
+  or reversing, retaining the actual visible progress. The overlay now keeps its
+  final width throughout opening/folding; long replies do not rewrap in motion.
+- Sequenced 240 ms opening / 200 ms collapse, continuous control fade and a
+  bounded 32 px upward message slide. Acrylic pauses during resize to avoid
+  rectangular compositor trails, then restores after the final frame. No effects,
+  worker polling or mask timer remain active at idle.
+- Native Segoe UI Variable Text with Segoe UI fallback, 14 px chat text and 20 px
+  line spacing. Increased dark glass tint and darkened orange-bubble text. Shared
+  circular-arc contours and an antialias fringe replace mismatched corner masks.
+- Actual compositor checks passed on synthetic white, dark (125% scale) and
+  colored desktops. Assistant text contrast 11.08–14.77:1; user text 7.18:1.
+  Clear gaps match the uncovered desktop exactly. Acrylic stripe contrast falls
+  from about 48.2 to 0.3. The post-fix open/fold samples had maximum frame gaps
+  of 18.94–25.42 ms; this is not a universal smoothness/frame-rate guarantee.
+  Five-second idle UI CPU samples: 0–0.078% of total-machine CPU, excluding DWM/GPU.
+- [Polish evidence](evaluations/notch-polish-2026-12-04.json) records the samples.
+  Broad desktop regression: **885 passed, six Windows symlink skips**, 93.31 s.
+  Ruff and scoped whitespace checks passed. Packaged/installed validation is
+  pending. Cold inference and
+  broader capability backlog are unchanged; this does not claim user acceptance.
 
 ## Floating notch release milestone (2026-12-03)
 

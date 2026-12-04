@@ -5,6 +5,13 @@ before every new task, then [DEVELOPMENT_STATE.md](DEVELOPMENT_STATE.md). This i
 the current execution order; the original companion backlog remains supported.
 Statuses use the master directive's vocabulary. Targets are not achievements.
 
+**2026-12-04 visual correction:** the Dec3 release did not meet the user's design
+expectations. Prioritize smoother motion without text reflow, clearer typography,
+contrast over bright/dark desktops, and consistent antialiased corners. Preserve
+the tiny notch/floating chat structure and existing functional routes. Repeat
+visual, interaction and release checks for the polish pass; broader work stays
+behind this UI priority.
+
 **2026-12-03 supplied visual references:** replace the enclosing panel with a
 tiny owl notch, 136×30 hover strip, 380×48 input bar and floating chat bubbles.
 The input stays above the messages; folding moves them upward. Preserve chat,

@@ -18,7 +18,7 @@ from PySide6.QtCore import (
     QTimer,
     QVariantAnimation,
 )
-from PySide6.QtGui import QPainterPath, QRegion
+from PySide6.QtGui import QPainterPathStroker, QRegion
 from PySide6.QtWidgets import (
     QApplication,
     QGraphicsOpacityEffect,
@@ -31,28 +31,19 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .appearance import GlassSurface
+from .appearance import GlassSurface, surface_path
 from .owl import Owl
 from .presentation import ChatTranscript
 
 
-def rounded_region(rect, radius=16, tail=None):
-    path = QPainterPath()
-    if tail is None:
-        path.addRoundedRect(QRectF(rect), radius, radius)
-    else:
-        r = QRectF(rect)
-        left, right = (5, radius) if tail == "left" else (radius, 5)
-        path.moveTo(r.left() + radius, r.top())
-        path.lineTo(r.right() - radius, r.top())
-        path.quadTo(r.right(), r.top(), r.right(), r.top() + radius)
-        path.lineTo(r.right(), r.bottom() - right)
-        path.quadTo(r.right(), r.bottom(), r.right() - right, r.bottom())
-        path.lineTo(r.left() + left, r.bottom())
-        path.quadTo(r.left(), r.bottom(), r.left(), r.bottom() - left)
-        path.lineTo(r.left(), r.top() + radius)
-        path.quadTo(r.left(), r.top(), r.left() + radius, r.top())
-        path.closeSubpath()
+def rounded_region(rect, radius=17, tail=None, *, top_flush=False):
+    path = surface_path(QRectF(rect).adjusted(.5, .5, -.5, -.5), radius,
+                        tail=tail, top_flush=top_flush)
+    # Native regions are binary. Include the antialiased fringe instead of
+    # clipping half-covered pixels off the painted circular corners.
+    fringe = QPainterPathStroker()
+    fringe.setWidth(2)
+    path = path.united(fringe.createStroke(path))
     return QRegion(path.toFillPolygon().toPolygon())
 
 
@@ -67,7 +58,7 @@ class NotchShell:
         self._layout_busy = False
         self._opening_from_width = self.REST_SIZE[0]
         self._open_bar_height = 48
-        self._reveal_distance = 100
+        self._reveal_distance = 32
         self._focus_after_reveal = False
         self.frame = QWidget()
         self.frame.setObjectName("dock")
@@ -99,6 +90,13 @@ class NotchShell:
         self.owl.setFixedSize(24, 24)
         self.owl.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         row.addWidget(self.open_button)
+        self.input_controls = QWidget()
+        input_row = QHBoxLayout(self.input_controls)
+        input_row.setContentsMargins(0, 0, 0, 0)
+        input_row.setSpacing(2)
+        self.controls_effect = QGraphicsOpacityEffect(self.input_controls)
+        self.input_controls.setGraphicsEffect(self.controls_effect)
+        self.controls_effect.setEnabled(False)
         self.prompt = input_type()
         self.prompt.setObjectName("messageInput")
         self.prompt.setAccessibleName("Message Sweep")
@@ -110,7 +108,7 @@ class NotchShell:
         self.prompt.submitted.connect(self.submit)
         self.prompt.textChanged.connect(self.update_composer)
         self.prompt.resized.connect(self.update_composer)
-        row.addWidget(self.prompt, 1)
+        input_row.addWidget(self.prompt, 1)
         self.header_actions = QWidget()
         actions = QHBoxLayout(self.header_actions)
         actions.setContentsMargins(0, 0, 0, 0)
@@ -146,7 +144,8 @@ class NotchShell:
         self.run_button.setObjectName("sendButton")
         self.run_button.setEnabled(False)
         actions.addWidget(self.run_button)
-        row.addWidget(self.header_actions)
+        input_row.addWidget(self.header_actions)
+        row.addWidget(self.input_controls, 1)
         self.peek_actions = QWidget()
         peek = QHBoxLayout(self.peek_actions)
         peek.setContentsMargins(0, 0, 0, 0)
@@ -192,8 +191,9 @@ class NotchShell:
         self.body_effect.setEnabled(False)
         self.geometry_animation = QPropertyAnimation(self, b"geometry", self)
         self.geometry_animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self.geometry_animation.finished.connect(self.handle.resume_backdrop)
         self.reveal_animation = QVariantAnimation(self)
-        self.reveal_animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self.reveal_animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
         self.reveal_animation.valueChanged.connect(self._reveal_frame)
         self.dock_animation = QParallelAnimationGroup(self)
         self.dock_animation.addAnimation(self.geometry_animation)
@@ -209,6 +209,7 @@ class NotchShell:
         self._set_controls(False)
 
     def _set_controls(self, opened):
+        self.input_controls.setVisible(opened)
         self.prompt.setVisible(opened)
         self.header_actions.setVisible(opened)
         self.peek_actions.setVisible(not opened and self._peeking)
@@ -236,20 +237,27 @@ class NotchShell:
         self._layout_busy = True
         try:
             progress = self._reveal_progress
-            width = round(self._opening_from_width + (self.width() - self._opening_from_width) * progress)
+            bar_progress = min(1.0, progress / .7)
+            width = round(self._opening_from_width + (self.width() - self._opening_from_width) * bar_progress)
+            # The composer retains its final layout while its native surface
+            # reveals it. Neither the prompt nor message text is squeezed.
+            moving = self.expanded or self.dock_animation.state() == QAbstractAnimation.State.Running
+            row_width = max(24, self.width() - (20 if moving else 18))
+            if self.top_row.width() != row_width:
+                self.top_row.setFixedWidth(row_width)
             opened_height = max(48, self.handle.layout().sizeHint().height()) if self.expanded else self._open_bar_height
-            height = round(30 + (opened_height - 30) * progress)
+            height = round(30 + (opened_height - 30) * bar_progress)
             if not self.expanded and self.dock_animation.state() == QAbstractAnimation.State.Stopped:
                 width, height = self.width(), 30
             self._bar_rect = QRect((self.width() - width) // 2, 0, width, height)
             self.handle.setGeometry(QRect(self.mapToGlobal(self._bar_rect.topLeft()), self._bar_rect.size()))
-            notch_region = rounded_region(self.handle.rect(), min(20, height // 2))
-            notch_region |= QRegion(QRect(0, 0, width, height // 2))
-            self.handle.setMask(notch_region)
+            notch_region = rounded_region(self.handle.rect(), min(20, height / 2), top_flush=True)
+            if self.handle.mask() != notch_region:
+                self.handle.setMask(notch_region)
             self.handle.set_compact(progress < .5)
             self._open_bar_height = opened_height
-            # Messages travel upward behind the notch when folded. The native
-            # region clips them at the bottom of the composer throughout motion.
+            # A short upward slide keeps long histories from flying across the
+            # screen. Text stays at its final width for the entire transition.
             top = opened_height + 8 - round((1 - progress) * self._reveal_distance)
             self.body.setGeometry(0, top, self.width(), max(1, self.height() - opened_height - 10))
             self.handle.raise_()
@@ -259,14 +267,10 @@ class NotchShell:
 
     def _reveal_frame(self, value):
         self._reveal_progress = float(value)
-        # Do not squeeze fixed-size controls into a shrinking notch. The owl
-        # rides the leading edge; input returns only once there is room for it.
-        controls_visible = self.expanded and self._reveal_progress >= .82
-        # Keep the input focusable throughout opening: a hotkey user can start
-        # typing immediately, before the decorative transition has finished.
-        self.prompt.setVisible(self.expanded)
-        self.header_actions.setVisible(controls_visible)
-        self.body_effect.setOpacity(self._reveal_progress)
+        # Fade controls continuously, rather than popping them on at a threshold.
+        # The input remains focusable so hotkey users can type immediately.
+        self.controls_effect.setOpacity(max(0.0, min(1.0, (self._reveal_progress - .7) / .3)))
+        self.body_effect.setOpacity(max(0.0, min(1.0, (self._reveal_progress - .15) / .85)))
         self._layout_surfaces()
         self._update_surface_mask()
 
@@ -277,10 +281,10 @@ class NotchShell:
     def _update_surface_mask(self):
         if not hasattr(self, "handle"):
             return
+        self._mask_timer.stop()
         # Keep top shoulders square at the screen edge, round the lower edge.
         rect = self._bar_rect
-        region = rounded_region(rect, min(20, rect.height() // 2))
-        region |= QRegion(QRect(rect.x(), 0, rect.width(), rect.height() // 2))
+        region = rounded_region(rect, min(20, rect.height() / 2), top_flush=True)
         if self.body.isVisible() and self._reveal_progress > .01:
             viewport = self.transcript.viewport()
             view_rect = QRect(viewport.mapTo(self, QPoint()), viewport.size())
@@ -290,7 +294,8 @@ class NotchShell:
                     bounds = QRect(surface.mapTo(self, QPoint()), surface.size())
                     tail = ("right" if surface.objectName() == "userMessage" else
                             "left" if surface.objectName() == "assistantMessage" and surface.property("conversation") else None)
-                    region |= rounded_region(bounds.adjusted(-1, -1, 1, 1), 17, tail) & clip
+                    radius = 13 if surface.objectName() == "suggestion" else 17
+                    region |= rounded_region(bounds, radius, tail) & clip
             bar = self.transcript.verticalScrollBar()
             if bar.isVisible():
                 region |= rounded_region(QRect(bar.mapTo(self, QPoint()), bar.size()), 3) & clip
@@ -336,9 +341,14 @@ class NotchShell:
     def _transition(self, target, opening):
         self.dock_animation.stop()
         self.geometry_animation.stop()
+        if not self.motion_reduced() and self.isVisible():
+            self.handle.pause_backdrop()
         self.setMinimumSize(*self.REST_SIZE)
         self.setMaximumSize(16777215, 16777215)
         if opening:
+            # Allocate the transparent overlay once. Animating its geometry
+            # caused per-frame text wrapping, scrollbar changes and Qt relayouts.
+            self.setGeometry(target)
             self._set_controls(True)
             self.body.show()
         if self.motion_reduced() or not self.isVisible():
@@ -347,20 +357,30 @@ class NotchShell:
             self._finish_transition()
             return
         self.body_effect.setEnabled(True)
+        self.controls_effect.setEnabled(True)
+        self._reveal_frame(self._reveal_progress)
         self.geometry_animation.setStartValue(self.geometry())
         # Keep message widths stable during folding, so prose doesn't reflow
         # while it moves. Only the notch shrinks; the window contracts at rest.
-        self.geometry_animation.setEndValue(target if opening else self.geometry())
+        self.geometry_animation.setEndValue(self.geometry())
+        # QVariantAnimation emits valueChanged while its endpoints/duration are
+        # being configured, even when stopped. Do not render those phantom
+        # frames: they briefly snapped the notch to an endpoint on reversal.
+        self.reveal_animation.blockSignals(True)
         self.reveal_animation.setStartValue(self._reveal_progress)
         self.reveal_animation.setEndValue(1.0 if opening else 0.0)
-        self.geometry_animation.setDuration(360 if opening else 280)
-        self.reveal_animation.setDuration(360 if opening else 280)
+        self.geometry_animation.setDuration(240 if opening else 200)
+        self.reveal_animation.setDuration(240 if opening else 200)
+        self.reveal_animation.setCurrentTime(0)
+        self.reveal_animation.blockSignals(False)
         self.dock_animation.start()
 
     def _finish_transition(self):
         self._reveal_progress = 1.0 if self.expanded else 0.0
         self.body_effect.setOpacity(1)
         self.body_effect.setEnabled(False)
+        self.controls_effect.setOpacity(1)
+        self.controls_effect.setEnabled(False)
         self.body.setVisible(self.expanded)
         self._set_controls(self.expanded)
         if self.expanded:
@@ -373,6 +393,7 @@ class NotchShell:
                 self._hover_suppressed = False
         self._layout_surfaces()
         self._update_surface_mask()
+        self.handle.resume_backdrop()
         self._focus_after_reveal = False
 
     def expand(self, focus=True):
@@ -405,9 +426,7 @@ class NotchShell:
             size = self._expanded_size if self.dock_animation.state() == QAbstractAnimation.State.Running else self.size()
             self.settings.setValue("notch_width", size.width())
             self.settings.setValue("notch_height", size.height())
-            bottom = max((surface.mapTo(self.body, QPoint(0, surface.height())).y()
-                          for surface in self.transcript.floating_surfaces() if surface.isVisible()), default=100)
-            self._reveal_distance = max(80, min(self.body.height(), bottom + 10))
+            self._reveal_distance = 32
         self.expanded = False
         self._peeking = False
         if manual:
@@ -425,6 +444,7 @@ class NotchShell:
             if self.motion_reduced():
                 self.setGeometry(self.geometry_animation.endValue())
             else:
+                self.handle.pause_backdrop()
                 self.geometry_animation.start()
             self._layout_surfaces()
 
