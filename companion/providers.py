@@ -28,6 +28,7 @@ class ProviderResult:
     attempted: list[str] = field(default_factory=list)
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    timings: dict[str, float] = field(default_factory=dict)
 
 
 class BaseProvider:

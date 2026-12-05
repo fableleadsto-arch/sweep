@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -142,7 +143,10 @@ async def _ollama_models(base_url: str) -> dict:
     if not _is_loopback(base_url):
         return {"checked": False, "reachable": None, "models": [], "message": "Remote Ollama discovery is not performed automatically."}
     try:
-        async with asyncio.timeout(3), httpx.AsyncClient(timeout=2, trust_env=False, follow_redirects=False) as client:
+        # A stopped loopback service need not incur the general two-second TCP
+        # budget on Windows. Keep the read budget for a busy, running engine.
+        async with asyncio.timeout(3), httpx.AsyncClient(timeout=httpx.Timeout(2, connect=.5),
+                                                       trust_env=False, follow_redirects=False) as client:
             async with client.stream("GET", f"{base_url.rstrip('/')}/api/tags") as response:
                 response.raise_for_status()
                 body = bytearray()
@@ -253,6 +257,7 @@ async def start_local_server(root: Path) -> dict:
 async def generate_chat(root: Path, *, system: str, messages: list[dict], json_mode: bool = False,
                         on_preview=None) -> ProviderResult:
     """Generate locally; never fall back to a remote service."""
+    started = time.monotonic()
     settings = resolve_settings(root)
     config = load_config(root)
     local = await _ollama_models(settings.ollama_base_url)
@@ -282,14 +287,20 @@ async def generate_chat(root: Path, *, system: str, messages: list[dict], json_m
         if remaining == 0:
             break
     timeout = 180
+    preparation = time.monotonic() - started
     try:
         async with asyncio.timeout(timeout):
             from .local_stream import stream_chat
             # Summaries and regular chat share the same native chat template,
             # bounded wire parser and local-only transport, even without UI.
-            return await stream_chat(settings, system=system, messages=list(reversed(bounded)),
-                                     json_mode=json_mode, on_preview=on_preview or (lambda _: None),
-                                     resource_profile=config["resource_profile"])
+            result = await stream_chat(settings, system=system, messages=list(reversed(bounded)),
+                                       json_mode=json_mode, on_preview=on_preview or (lambda _: None),
+                                       resource_profile=config["resource_profile"])
+            result.timings["preparation_s"] = round(preparation, 4)
+            result.timings["request_s"] = round(time.monotonic() - started, 4)
+            if "first_preview_s" in result.timings:
+                result.timings["request_first_preview_s"] = round(preparation + result.timings["first_preview_s"], 4)
+            return result
     except TimeoutError:
         raise RuntimeError("Local processing took too long. Try a shorter request or a smaller installed model in advanced settings.") from None
     except Exception:

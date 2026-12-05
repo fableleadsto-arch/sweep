@@ -5,6 +5,15 @@ before every new task, then [DEVELOPMENT_STATE.md](DEVELOPMENT_STATE.md). This i
 the current execution order; the original companion backlog remains supported.
 Statuses use the master directive's vocabulary. Targets are not achievements.
 
+**Dec5 main-task continuation:** after the installed UI pass, the user requested
+the main task again. The next companion increment shortens redundant cold-chat
+instructions, bounds stopped-engine discovery and records local timing phases.
+It preserves CPU budgets, model residency, action permissions and the native UI.
+Compare actual model-cold requests and review synthetic behavior before release;
+language-quality failures remain explicit. Source tracing/Tor and the shared
+document/workspace -> TradeOps order remain subsequent work. UI acceptance and
+complete Goldfish parity are not inferred from this direction change.
+
 **Latest Dec4 UI gate:** the user rejected `b31c7499f` despite its successful
 installed checks. Replace acrylic corner spill, redesign the owl, use a small
 motion library, carry a consistent material across every surface, and keep

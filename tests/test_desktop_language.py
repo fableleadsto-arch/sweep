@@ -128,7 +128,7 @@ def test_substantive_slang_uses_plain_chat_with_history_and_cannot_propose_actio
         kwargs["on_preview"]("That sounds exhausting.")
         return ProviderResult(text="That sounds exhausting. What happened?", parsed={
             "proposal": {"capability": "computer.command", "text": "open calculator"},
-        }, provider="ollama", model="test", attempted=[])
+        }, provider="ollama", model="test", attempted=[], timings={"request_s": 1.2})
 
     monkeypatch.setattr("sweep.desktop.providers.generate_chat", generate)
     text = "ngl I'm overwhelmed rn"
@@ -136,8 +136,10 @@ def test_substantive_slang_uses_plain_chat_with_history_and_cannot_propose_actio
                                  "history": [{"role": "user", "content": "My project is Lumen"}]}, events.append))
     assert captured["json_mode"] is False
     assert captured["messages"] == [{"role": "user", "content": "My project is Lumen"}, {"role": "user", "content": text}]
-    assert "ngl" in captured["system"] and "cannot execute tools" in captured["system"]
+    from sweep.desktop.conversation import SYSTEM_PROMPT
+    assert captured["system"] == SYSTEM_PROMPT
     assert result["message"] == "That sounds exhausting. What happened?"
+    assert result["timings"] == {"request_s": 1.2}
     assert "proposal" not in result
     assert any(event.get("text") == "That sounds exhausting." for event in events)
 

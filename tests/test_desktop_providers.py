@@ -171,6 +171,8 @@ def test_discovery_filters_cloud_aliases_and_sorts_local_models(local_http):
     result = asyncio.run(providers._ollama_models("http://127.0.0.1:11434"))
     assert result["models"] == ["small:2b", "large:7b"]
     assert all(call["trust_env"] is False and call["follow_redirects"] is False for call in calls)
+    assert calls[0]["timeout"].connect == .5
+    assert calls[0]["timeout"].read == 2
 
 
 def test_start_server_rejects_legacy_remote_address_before_launch(tmp_path, monkeypatch):
@@ -342,6 +344,8 @@ def test_local_chat_preserves_conversation_roles_and_finishes_with_or_without_pr
     assert result.parsed == {"message": "Your project is Lumen."}
     assert result.completion_tokens == 9
     assert previews == (["Your project is Lumen."] if with_preview else [])
+    assert 0 <= result.timings['preparation_s'] <= result.timings['request_s']
+    assert 0 <= result.timings['request_first_preview_s'] <= result.timings['request_s'] + .0001
 
 
 def test_local_chat_bounds_context_and_allows_cpu_inference_time(tmp_path, monkeypatch):

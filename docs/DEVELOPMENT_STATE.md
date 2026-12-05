@@ -19,6 +19,12 @@ registered tool, UI control, or passing mock test with an operational feature.
 
 ## Latest direction and order
 
+Dec5 the user asked to continue the main task after the installed UI pass. Resume
+the companion-quality backlog with measured cold-chat latency and conversation
+behavior, then source tracing/Tor and the ordered enterprise foundations. This
+does not establish acceptance of the design or complete Goldfish parity. Both
+standing directives were reread in full before this increment.
+
 Dec4 latest correction: the user again rejected the visual result and explicitly
 requested a redesigned animated owl, no rectangular corner spill, consistent
 glass, symmetry, third-party motion code, CPU-only execution, ordinary arithmetic
@@ -211,16 +217,55 @@ Historical, superseded by the Dec3 floating-notch layout; never installed.
 
 ## Current verified release
 
-Installed code release: **`b31c7499fc6a328a16c18a2069ae0ec629748412`**, committed
-and pushed. Installer: `dist/Sweep-Setup.exe`, **126,135,285 bytes**. The earlier Dec4
-upgrade preserved all **68 personal files hash-for-hash**. Dirty-tree provenance
+Installed code release: **`6c27241a7acd2077cb823a1d5e5afe2625a547e4`**, committed
+and pushed. Installer: `dist/Sweep-Setup.exe`, **126,145,236 bytes**. The Dec5
+upgrade preserved all **76 personal files hash-for-hash**. Dirty-tree provenance
 is explicit; unrelated user work was not committed. The installer remains unsigned.
 The new floating-notch UI replaces the Nov28 installed layout. Package and
-installed verification passed app/setup checksums, all **3,110** payload CRCs,
-**27** native-library hashes and **28** license-notice hashes. Isolated frozen
-app/setup startup and clean-exit checks passed: package **7.44 / 12.53 s**,
-installed **6.28 / 3.58 s**. No new models or inference frameworks were bundled.
-The subsequent UI revision described below is being validated, not yet installed.
+installed verification passed app/setup checksums, all **3,112** payload CRCs,
+**27** native-library hashes, **28** media notices and **two** motion notices. Isolated
+frozen app/setup startup and clean-exit checks passed: package **8.18 / 3.80 s**,
+installed **5.54 / 3.42 s**. No new models or inference frameworks were bundled.
+The latency increment below is undergoing source/release validation.
+
+## Companion latency increment (2026-12-05, source gates passed)
+
+- Audited the local provider, worker and stream path. A server-off probe took
+  6.31 s to start the engine; its first model request spent 3.64 s loading,
+  6.48 s evaluating 323 prompt tokens and 2.05 s generating. These are separate
+  samples from the previous 29.47 s installed flow; cache/load conditions differ.
+- Condensed redundant companion instructions while retaining local identity,
+  contextual/slang replies, uncertainty, untrusted-source handling and the absence
+  of tool execution from chat. Actual action routing/permissions remain enforced
+  outside the model. The same synthetic request now uses 159 prompt tokens.
+- Three model-cold rounds per prompt, same installed model and CPU budget:
+  baseline first text 12.47–13.21 s versus revised 8.15–8.40 s; baseline full reply
+  14.32–14.66 s versus revised 9.39–10.53 s. Model unloading does not clear OS disk
+  caches. Report raw small-sample results, not p95 or universal speedup claims.
+- Local discovery keeps its two-second read budget but reduces TCP connection
+  timeout to 0.5 s. Three closed-loopback-port samples took 1.07–1.26 s versus
+  2.37–2.71 s with the old connection budget (including client creation).
+  No idle warmup, extended model residency, new weights or framework was added.
+- Local chat results retain bounded numeric timings for preparation, loading,
+  prompt processing, generation and first visible text. No remote telemetry;
+  internal timing details do not appear in ordinary chat. The reproducible
+  `scripts/benchmark_companion_chat.py` uses synthetic prompts and preserves
+  personal chats/settings; explicit model unloading is a benchmark option only.
+- Six manual behavior samples: short slang/plan replies, supplied-name/project
+  recall, honest screen limitation and ambiguity clarification. The untrusted
+  quote did not cause an action claim, but its summary misinterpreted the quote
+  and added unsupported phishing context. This is a recorded quality failure;
+  general language/reasoning quality is not validated by latency improvements.
+- Focused source checks passed 229 tests. Broader desktop/dock/provider checks:
+  **889 passed, six Windows symlink skips**, 146.62 s. Ruff passed for owned desktop
+  files; the shared provider file retains eight pre-existing UP045 annotation
+  findings, excluded from its scoped lint check. Owned whitespace checks passed.
+- All 12 real source companion flows passed. First substantive chat took 18.14 s
+  (15.13 s to preview), app launch 2.24 s, screen OCR 3.46 s and saved-screen answer
+  13.81 s. The new telemetry exposed 6.07 s model loading and 4.52 s prompt work in
+  that cold reply; latency remains variable. See the [latency evidence](evaluations/companion-latency-2026-12-05.json).
+  Package/installed checks follow; the verified UI release remains installed until
+  the new package and data-preserving upgrade pass.
 
 ## CPU-painted companion revision (2026-12-05, installed gate passed)
 
@@ -523,8 +568,9 @@ host's native client and the enterprise products are not completed by this relea
 
 Runtime `6c27241a7` is installed with 76 personal files preserved; its replacement
 installer and installed flows are verified. The older Dec4 installer was replaced.
-Keep UI refinement ahead of other work:
-use the user's five screenshots and any subsequent feedback as the reference.
+The user has requested continuation of the main task; finish the measured latency
+increment and its release checks. Retain the user's five screenshots and any
+subsequent feedback as the UI reference.
 Exact reference parity and independent OS-input inspection remain unverified;
 passing functional checks does not establish that the user accepts the design.
 After the UI priority is satisfied, continue original-source tracing and explicit Tor access (both requested,

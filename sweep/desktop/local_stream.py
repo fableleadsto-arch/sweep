@@ -19,6 +19,17 @@ CHAT_KEEP_ALIVE = "2m"
 RESOURCE_PROFILES = ("balanced", "efficient")
 
 
+def engine_timings(final: dict) -> dict[str, float]:
+    """Allow only bounded integer nanoseconds, never arbitrary engine metadata."""
+    timings = {}
+    for field, label in (("total_duration", "engine_total_s"), ("load_duration", "model_load_s"),
+                         ("prompt_eval_duration", "prompt_eval_s"), ("eval_duration", "generation_s")):
+        value = final.get(field)
+        if type(value) is int and 0 <= value <= 3_600_000_000_000:
+            timings[label] = round(value / 1_000_000_000, 4)
+    return timings
+
+
 def resource_limits(profile: str = "balanced") -> dict:
     """Explicit per-request budgets, not OS CPU/memory utilization guarantees.
 
@@ -71,6 +82,8 @@ async def stream_chat(settings, *, system: str, messages: list[dict], json_mode:
     total = 0
     pending = bytearray()
     final = {}
+    started = time.monotonic()
+    first_preview = None
     async with httpx.AsyncClient(timeout=settings.request_timeout_seconds, trust_env=False,
                                  follow_redirects=False) as client:
         async with client.stream("POST", settings.ollama_base_url.rstrip("/") + "/api/chat",
@@ -104,6 +117,8 @@ async def stream_chat(settings, *, system: str, messages: list[dict], json_mode:
                     now = time.monotonic()
                     if preview != last_preview and (now - last_emit >= .15 or item.get("done")):
                         on_preview(preview)
+                        if first_preview is None and preview.strip():
+                            first_preview = time.monotonic() - started
                         last_preview, last_emit = preview, now
                     if item.get("done") is True:
                         done, final = True, item
@@ -133,6 +148,10 @@ async def stream_chat(settings, *, system: str, messages: list[dict], json_mode:
         preview = preview_text(text, False)
         if preview != last_preview:
             on_preview(preview)
+    timings = engine_timings(final)
+    timings["stream_s"] = round(time.monotonic() - started, 4)
+    if first_preview is not None:
+        timings["first_preview_s"] = round(first_preview, 4)
     return ProviderResult(text=text, parsed=parsed, provider="ollama", model=settings.ollama_model,
         attempted=["ollama"], prompt_tokens=final.get("prompt_eval_count", 0),
-        completion_tokens=final.get("eval_count", 0))
+        completion_tokens=final.get("eval_count", 0), timings=timings)

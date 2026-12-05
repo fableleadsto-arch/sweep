@@ -296,7 +296,8 @@ async def execute(request: dict, emit: Callable[[dict], None]) -> dict:
         raise
     except Exception:
         raise RuntimeError("Local intelligence could not respond. Check local processing in Settings and retry.") from None
-    return {"message": result.text, "provider": result.provider, "model": result.model}
+    return {"message": result.text, "provider": result.provider, "model": result.model,
+            "timings": result.timings}
 
 
 def run_worker(task_path: str, events_path: str) -> int:

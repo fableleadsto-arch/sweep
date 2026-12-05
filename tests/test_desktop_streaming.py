@@ -157,3 +157,26 @@ def test_hidden_reasoning_is_not_a_visible_answer(monkeypatch):
     answer, previews, _ = run_stream(monkeypatch, chunks)
     assert answer.parsed == {'message': 'Hello'}
     assert previews == ['Hello']
+
+
+def test_stream_records_engine_and_first_visible_text_timings(monkeypatch):
+    final = {'message': {'content': 'Hello'}, 'done': True,
+             'load_duration': 2_000_000_000, 'prompt_eval_duration': 500_000_000,
+             'eval_duration': 125_000_000, 'total_duration': 2_625_000_000,
+             'private_field': 'must not become telemetry'}
+    answer, _, _ = run_stream(monkeypatch, [json.dumps(final).encode() + b'\n'], json_mode=False)
+    assert answer.timings['model_load_s'] == 2
+    assert answer.timings['prompt_eval_s'] == .5
+    assert answer.timings['generation_s'] == .125
+    assert answer.timings['engine_total_s'] == 2.625
+    assert 0 <= answer.timings['first_preview_s'] <= answer.timings['stream_s']
+    assert 'private_field' not in answer.timings
+
+
+@pytest.mark.parametrize('value', [True, -1, '100', None, float('nan'), float('inf'),
+                                  3_600_000_000_001, {'private': 'data'}])
+def test_untrusted_timing_values_do_not_leak_or_corrupt_saved_results(monkeypatch, value):
+    final = {'message': {'content': 'Hello'}, 'done': True, 'load_duration': value}
+    answer, _, _ = run_stream(monkeypatch, [json.dumps(final).encode() + b'\n'], json_mode=False)
+    assert 'model_load_s' not in answer.timings
+    json.dumps(answer.timings, allow_nan=False)

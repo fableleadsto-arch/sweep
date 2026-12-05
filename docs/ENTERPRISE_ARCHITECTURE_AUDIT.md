@@ -360,3 +360,30 @@ companion issue. Native OS-input automation could not connect to its helper;
 synthetic Qt input/compositor checks are identified as such in the
 [release evidence](evaluations/companion-ui-2026-12-04.json). No capability parity,
 user acceptance, trained-model quality or zero-GPU claim follows from this gate.
+
+## Companion latency audit (2026-12-05)
+
+The user resumed the main companion work after the UI release. Profile the
+existing path before adopting another model/framework: first local discovery and
+server startup, then downloaded-model verification, native-template inference
+and bounded streaming. A server-off sample needed 6.31 s for readiness. Its
+model request spent 3.64 s loading, 6.48 s on 323 prompt tokens and 2.05 s generating.
+The next warm request streamed after 0.63 s, demonstrating the importance of cache
+state rather than establishing a general responsiveness guarantee.
+
+Retain the native architecture, loopback-only checks and no-cloud fallback.
+Reduce redundant system instructions and use a short TCP connection deadline for
+local availability checks while preserving the read budget. Keep the model's
+4096-token context, 600-token answer cap, CPU thread limits and finite residency;
+do not conceal latency by introducing always-on inference or new model downloads.
+Extend the shared ProviderResult with optional numeric timing metadata; the desktop
+allowlists bounded integer engine durations before persisting seconds. Existing
+providers retain an empty default. Chat text remains separate from diagnostics.
+
+[Official chat API](https://docs.ollama.com/api/chat) documents the nanosecond
+duration fields; the [local FAQ](https://docs.ollama.com/faq) documents explicit
+model unloading used by the benchmark. Unloading a model does not clear OS file
+caches. `scripts/benchmark_companion_chat.py` stores synthetic answers for manual
+review as well as timing/code hashes. A revised-prompt quote-summary sample added
+unsupported phishing context, so no complete language-quality pass is claimed.
+Runtime action permissions are deterministic and independent of that wording.
