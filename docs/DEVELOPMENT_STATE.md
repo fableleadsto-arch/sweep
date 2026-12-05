@@ -1,6 +1,6 @@
 # Sweep continuation state
 
-Updated: 2026-12-04. Read this file when the user says **continue**. Keep one
+Updated: 2026-12-05. Read this file when the user says **continue**. Keep one
 current backlog here; update evidence and the next action after each milestone.
 The full original requirement mapping remains in `PRODUCT_REQUIREMENTS.md`.
 
@@ -222,7 +222,7 @@ app/setup startup and clean-exit checks passed: package **7.44 / 12.53 s**,
 installed **6.28 / 3.58 s**. No new models or inference frameworks were bundled.
 The subsequent UI revision described below is being validated, not yet installed.
 
-## CPU-painted companion revision (2026-12-04, source gate passed)
+## CPU-painted companion revision (2026-12-05, installed gate passed)
 
 - Removed native acrylic: it ignored masks and escaped the rounded corners.
   Shared alpha-painted contours now cover the notch, messages, menus and panels.
@@ -255,9 +255,25 @@ The subsequent UI revision described below is being validated, not yet installed
   OCR (4.69 s). Cold chat took 44.52 s; this overlapped the end of regression work
   and is not a speedup benchmark. Saved-screen follow-up took 26.24 s. Cold local
   latency remains unresolved. [Evidence](evaluations/companion-ui-2026-12-04.json).
-- Next: commit/push owned files,
-  build/verify/install preserving data, then record actual release evidence.
-  User design acceptance and complete Goldfish capability parity remain open.
+- Runtime `6c27241a7` is committed/pushed, packaged and installed. The replacement
+  installer is 126,145,236 bytes. Package checks and all 3,112 installed-file
+  CRC/size checks passed, with 27 native-library hashes, 28 media notices and both
+  PyTweening notices verified. The upgrade preserved 76 personal files byte-for-byte.
+  Actual frozen GUI/setup startup passed in isolated data directories outside
+  the repository (packaged: 8.18/3.80 s; installed: 5.54/3.42 s).
+- All 12 flows passed with the installed worker through the source native Qt
+  driver, launched outside the repository. Arithmetic displayed as conversation;
+  observed app launch took 1.88 s, CSV deduplication 1.04 s, JSON conversion 1.38 s
+  with the original preserved, and screen OCR 1.77 s. First substantive local chat
+  took 29.47 s (26.44 s to preview); saved-screen follow-up took 13.25 s. These are
+  individual functional samples, not controlled performance comparisons. Installed
+  file auditing briefly overlapped the beginning of this run.
+- The initial build was interrupted and restarted. Both restarted PyInstaller
+  stages completed and artifact checks passed; the redirected shell invocation
+  nevertheless reported exit 1. Preserve that discrepancy in the evidence.
+  Independent OS-input inspection remains unavailable: Computer Use reported a
+  missing native pipe on Dec5. The Qt driver is not an independent mouse/keyboard
+  test. User design acceptance and complete Goldfish capability parity remain open.
 
 ## Retained companion foundation (2026-11-28)
 
@@ -505,8 +521,8 @@ host's native client and the enterprise products are not completed by this relea
 
 ## Next action and release gate
 
-The earlier Dec4 runtime `b31c7499f` is installed with personal data preserved.
-The CPU-painted revision has passed source gates and awaits packaging/upgrade.
+Runtime `6c27241a7` is installed with 76 personal files preserved; its replacement
+installer and installed flows are verified. The older Dec4 installer was replaced.
 Keep UI refinement ahead of other work:
 use the user's five screenshots and any subsequent feedback as the reference.
 Exact reference parity and independent OS-input inspection remain unverified;

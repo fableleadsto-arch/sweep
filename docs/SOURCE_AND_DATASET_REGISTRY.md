@@ -132,3 +132,6 @@ Do not replace pending entries with inferred benchmark scores or legal clearance
   an exact Goldfish animation implementation. Existing Qt provides interpolation
   and raster rendering. Native compositor/idle measurements are recorded in
   DEVELOPMENT_STATE.md; no GPU, total-energy or memory reduction is established.
+- Dec5 package/installed audit for runtime `6c27241a7` verified version 1.2.0 and
+  both delivered LICENSE.txt/AUTHORS.txt files byte-for-byte against the installed
+  distribution, along with all installed payload file CRCs and sizes.

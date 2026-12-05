@@ -10,7 +10,7 @@ installed checks. Replace acrylic corner spill, redesign the owl, use a small
 motion library, carry a consistent material across every surface, and keep
 ordinary math in chat with no foreground completion notifications. Use CPU
 rendering/inference. Source revision now uses PyTweening + Qt raster painting;
-release validation is in progress in DEVELOPMENT_STATE.md. Do not mark this
+release validation passed on Dec5 for `6c27241a7` (see DEVELOPMENT_STATE.md). Do not mark this
 design accepted from a passing test suite.
 
 ### Goldfish feature adoption, verified against public docs on Dec4
@@ -21,9 +21,9 @@ not a claim that Sweep implements everything Goldfish advertises.
 
 | Reference interaction | Sweep status and next working increment |
 |---|---|
-| Small chat bar, hover controls, pin, resize, desktop pet | Top notch, pin and two sizes implemented; bounded owl motion/hover preferences now under release validation. Free pet/other screen edges remain planned. |
+| Small chat bar, hover controls, pin, resize, desktop pet | Top notch, pin and two sizes implemented; bounded owl motion/hover preferences packaged and installed in `6c27241a7`. Free pet/other screen edges remain planned. |
 | Conversation, reminders, recurring prompts, briefs, nudges/inbox | Local chat/history implemented. Persisted local scheduler, delivery inbox, snooze/cancel and restart recovery are planned; no reminder button until execution works. |
-| Settings appearance, text scaling, auto-hide/dim, identity | Native appearance/intelligence/privacy pages and hover/idle controls implemented in source. Text scaling, edge positions, identity editing and auto-hide/dim are planned. |
+| Settings appearance, text scaling, auto-hide/dim, identity | Native appearance/intelligence/privacy pages and hover/idle controls packaged and installed in `6c27241a7`. Text scaling, edge positions, identity editing and auto-hide/dim are planned. |
 | Memory with entities and local activity capture | Current chat/context only. Opt-in capture, pause/exclusions, searchable entity views and retention/deletion need design and implementation; no passive capture enabled. |
 | One-key writing in another application and edit mode | Planned after UI: explicit selected-text capture, local preview, approved replace, undo and Escape; never overwrite an unrelated field. |
 | Dictation with hold/release and hands-free mode | Existing granted audio-file transcription; live microphone permission, key gestures, cancellation and insertion remain planned. |
@@ -40,6 +40,13 @@ Sources: [chat](https://docs.goldfish.sh/guides/chat/),
 These future additions must preserve Sweep's local-only contract and existing
 permission boundaries. Finish the UI gate before expanding this list in code;
 the enterprise order below remains the commercial roadmap.
+
+**2026-12-05 release checkpoint:** the CPU-painted revision passed source checks
+(889 tests, six symlink skips; final focused 72), frozen GUI/setup startup, all
+3,112 installed payload checks and 12 installed-worker companion flows. Upgrade
+preserved 76 personal files. [Evidence](evaluations/companion-ui-2026-12-04.json)
+records exact scope and limitations. First substantive chat still took 29.47 s;
+this release does not resolve cold inference or establish design acceptance.
 
 **2026-12-04 visual correction:** the Dec3 release did not meet the user's design
 expectations. Prioritize smoother motion without text reflow, clearer typography,

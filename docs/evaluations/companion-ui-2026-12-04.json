@@ -1,6 +1,6 @@
 {
   "date": "2026-12-04",
-  "stage": "source verified; packaging pending",
+  "stage": "source, package and installed checks passed; design acceptance not established",
   "design_acceptance": "not established",
   "material": "CPU raster alpha, no native backdrop or screenshot-based material",
   "compositor": {
@@ -263,10 +263,145 @@
     "Synthetic desktop only; frame callback timing is not GPU presentation timing.",
     "Idle samples last five seconds and exclude inference, DWM/GPU and a full idle gesture cycle.",
     "Background blur was removed to avoid native acrylic rectangular spill.",
-    "Goldfish feature parity remains incomplete; roadmap records outstanding capabilities."
+    "Goldfish feature parity remains incomplete; roadmap records outstanding capabilities.",
+    "Installed first substantive chat: 29.47 s, first preview 26.44 s; cold latency remains unresolved.",
+    "Installed-file audit briefly overlapped beginning of installed flow; timings are functional samples, not a controlled comparison.",
+    "Dec5 Computer Use helper connection failed: native pipe not found (os error 2); no independent OS-input result."
   ],
   "final_focused": {
     "passed": 72,
     "seconds": 34.71
-  }
+  },
+  "release": {
+    "date": "2026-12-05",
+    "runtime_revision": "6c27241a7acd2077cb823a1d5e5afe2625a547e4",
+    "built_at_utc": "2026-12-05T07:25:32Z",
+    "source_dirty": true,
+    "dirty_scope": "Unrelated existing work preserved; owned runtime changes committed before building.",
+    "setup_bytes": 126145236,
+    "sha256": {
+      "Sweep-Setup.exe": "588e0d4c6fbb4bba1e7675c55915c6ac21da61637e7c5f8bb33332940b832d8f",
+      "Sweep/Sweep.exe": "c8840a43af5c76e41c6d4daf9ced260424d9f8843fb6a558bad70eff9562a51c",
+      "Sweep/build-info.json": "fc8684b08103c7b3380a00412c6814388b7ed7bfa090bcb137c868f48e4217ef"
+    },
+    "payload_files": 3112,
+    "installed_payload_crc_and_size": "all passed",
+    "native_libraries_verified": 27,
+    "media_notices_verified": 28,
+    "motion_version": "1.2.0",
+    "motion_notices_verified": 2,
+    "preserved_personal_files": 76,
+    "preservation_method": "SHA-256 before and after upgrade; chats, tasks and existing settings.",
+    "native_startup": {
+      "packaged_app_s": 8.18,
+      "packaged_setup_s": 3.8,
+      "installed_app_s": 5.54,
+      "setup_recheck_s": 3.42,
+      "all_clean_exit": true,
+      "scope": "Actual frozen GUI opens/folds, setup startup, isolated data, outside repository."
+    },
+    "build": {
+      "initial_attempt": "Interrupted before completion; old installer not presented as current.",
+      "restarted_pyinstaller_app": "completed successfully",
+      "restarted_pyinstaller_setup": "completed successfully",
+      "redirected_shell_exit": 1,
+      "note": "Build log ends with success and checksums; shell exit discrepancy retained. Subsequent artifact, startup and installed checks passed."
+    }
+  },
+  "installed_flow": {
+    "worker_executable": "installed Sweep.exe",
+    "approvals": [
+      "Allow this task?",
+      "Create a transformed copy?",
+      "Create a transformed copy?",
+      "Read your screen?"
+    ],
+    "observations": [
+      {
+        "request": "yo Sweep",
+        "capability": "conversation",
+        "elapsed_s": 0.57,
+        "first_preview_s": null,
+        "message": "Hey! What's on your mind?"
+      },
+      {
+        "request": "today was rough ngl, can u give me one short suggestion?",
+        "capability": "conversation",
+        "elapsed_s": 29.47,
+        "first_preview_s": 26.44,
+        "message": "Sure! How about trying a relaxing activity like meditation or reading a book? It can help clear your mind and improve your mood."
+      },
+      {
+        "request": "show me an example of a kind message to a friend who had a bad day",
+        "capability": "conversation",
+        "elapsed_s": 10.52,
+        "first_preview_s": 2.39,
+        "message": "Sure! Here's a simple message you could send:\n\n\"Hey [Friend's Name], I hope you're feeling better now. Sometimes it's good to reach out to friends when we're down. Remember, you're not alone, and I'm here to support you. Take care!\"\n\nThis message shows kindness and empathy, which can be very comforting to someone who's had a rough day."
+      },
+      {
+        "request": "All cats are mammals. All mammals are animals. Are all cats animals?",
+        "capability": "conversation",
+        "elapsed_s": 0.82,
+        "first_preview_s": null,
+        "message": "Yes. From your premises, all cats are animals (cats -> mammals -> animals)."
+      },
+      {
+        "request": "My project is called Lumen. Suggest one short next step for organizing its notes.",
+        "capability": "conversation",
+        "elapsed_s": 10.27,
+        "first_preview_s": 3.28,
+        "message": "To organize your notes for the project \"Lumen,\" consider using a digital note-taking app like Evernote or Google Keep. These tools allow you to create notebooks, sections, and tags to categorize your notes effectively. You can also use a tool like Trello or Asana to manage project tasks and deadlines."
+      },
+      {
+        "request": "What is my project called?",
+        "capability": "conversation",
+        "elapsed_s": 3.0,
+        "first_preview_s": 2.17,
+        "message": "Your project is called \"Lumen.\""
+      },
+      {
+        "request": "calculate 17 * 23",
+        "capability": "computer.command",
+        "elapsed_s": 0.98,
+        "first_preview_s": null,
+        "message": "17 * 23 = 391"
+      },
+      {
+        "request": "open character map",
+        "capability": "computer.command",
+        "elapsed_s": 1.88,
+        "first_preview_s": null,
+        "message": "Opened character map; its application window is visible."
+      },
+      {
+        "request": "Remove duplicate rows",
+        "capability": "data.transform",
+        "elapsed_s": 1.04,
+        "first_preview_s": null,
+        "message": "Removed duplicates from orders.csv. 3 input rows \u2192 2 output rows. Saved a new CSV file; the original is unchanged."
+      },
+      {
+        "request": "Now convert it to JSON",
+        "capability": "data.transform",
+        "elapsed_s": 1.38,
+        "first_preview_s": null,
+        "message": "Converted data-b6c5a7d277cf.csv. 2 input rows \u2192 2 output rows. Saved a new JSON file; the original is unchanged."
+      },
+      {
+        "request": "Read my screen",
+        "capability": "screen.read",
+        "elapsed_s": 1.77,
+        "first_preview_s": null,
+        "message": "I read the visible text on your primary display. This is a single capture; OCR can make mistakes. The screenshot was discarded. Recognized text stays in this chat."
+      },
+      {
+        "request": "What were the two quantities in that screen text?",
+        "capability": "context.answer",
+        "elapsed_s": 13.25,
+        "first_preview_s": 11.24,
+        "message": "The two quantities in the screen text are:\nInvoice quantity 12\nPacking quantity 10\n\nSource excerpts supplied:\n[1] Screen text\n\nBased on saved screen text, not a live view. OCR may contain errors."
+      }
+    ]
+  },
+  "installed_flow_scope": "Source native Qt driver using installed frozen worker, outside repository, isolated synthetic data and explicit fixture approvals. Separate startup checks exercise actual frozen GUI."
 }

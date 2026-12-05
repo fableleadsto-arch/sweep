@@ -349,3 +349,14 @@ The Goldfish public-documentation capability map is in IMPLEMENTATION_ROADMAP.md
 Reminder scheduling, inline rewriting, live dictation, passive memory and other
 unimplemented functions have no decorative control pretending they work.
 Passing source/package checks does not establish user design acceptance.
+
+Dec5 release validation for runtime `6c27241a7` passed package/installed file and
+license audits, actual frozen GUI/setup startup and all 12 companion flows using
+the installed worker with the source Qt driver. The upgrade preserved 76 personal
+files; the replacement installer is 126,145,236 bytes. Source regression passed
+889 tests with six Windows symlink skips; final focused checks passed 72. The
+installed cold-chat sample remained 29.47 s, so responsiveness is still an open
+companion issue. Native OS-input automation could not connect to its helper;
+synthetic Qt input/compositor checks are identified as such in the
+[release evidence](evaluations/companion-ui-2026-12-04.json). No capability parity,
+user acceptance, trained-model quality or zero-GPU claim follows from this gate.
